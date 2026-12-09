@@ -1,0 +1,10 @@
+# Local build artifacts
+*.tgz
+
+# Node / editor / OS
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+__pycache__/

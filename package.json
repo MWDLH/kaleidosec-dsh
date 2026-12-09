@@ -1,0 +1,42 @@
+{
+  "name": "kaleidosec-dsh",
+  "version": "0.1.0",
+  "description": "dsh adapter for Kaleidosec: one agent preset that makes the pentest judgment protocol deterministic in context.",
+  "license": "MIT",
+  "author": {
+    "name": "MWDLH",
+    "url": "https://github.com/MWDLH"
+  },
+  "homepage": "https://github.com/MWDLH/kaleidosec",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MWDLH/kaleidosec-dsh.git"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "kaleidosec",
+    "penetration-testing",
+    "agent-preset",
+    "decision-support",
+    "authorized-testing"
+  ],
+  "files": [
+    "cordis.patch.yml",
+    "generated/",
+    "skills/",
+    "scripts/",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "sync-protocol": "bash scripts/sync-protocol.sh",
+    "check": "bash scripts/sync-protocol.sh --check",
+    "pack": "npm pack --dry-run"
+  }
+}
