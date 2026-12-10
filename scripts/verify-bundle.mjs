@@ -2,7 +2,11 @@
  * Offline verification of the kaleidosec-dsh bundle.
  *
  * No profile installation, no network, no writes to ~/.dsh.
- * Uses the installed dsh's own YAML dialect (js-yaml + app-boot schema).
+ * Uses the installed dsh's own YAML dialect (js-yaml + app-boot schema) and
+ * its built-in standard.patch.yml as the tool-surface baseline. This is a
+ * LOCAL DEV TOOL: it locates the global dsh installation via `npm root -g`
+ * (or DSH_HOME_PACKAGES) and fails loudly with a setup hint if unavailable.
+ * It is not part of the published bundle's runtime.
  *
  *   node scripts/verify-bundle.mjs [--dump-config <path>]
  *
@@ -10,14 +14,41 @@
  * the exact same persona prefix. Without it, checks the patch layer alone.
  */
 import { createRequire } from 'node:module'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const require = createRequire('C:/Users/Aquan/AppData/Roaming/npm/node_modules/@deepseek-ai/dsh/package.json')
+function dshInstallRoot() {
+  const override = process.env.DSH_HOME_PACKAGES
+  if (override) return override
+  try {
+    return execFileSync('npm', ['root', '-g'], { encoding: 'utf8', shell: process.platform === 'win32' }).trim()
+  } catch (error) {
+    console.error('ERROR: cannot locate the global dsh install with `npm root -g`.')
+    console.error('Set DSH_HOME_PACKAGES to the global node_modules directory that contains @deepseek-ai/dsh.')
+    console.error(String(error))
+    process.exit(2)
+  }
+}
+const installRoot = dshInstallRoot()
+const dshPackage = join(installRoot, '@deepseek-ai', 'dsh', 'package.json')
+if (!existsSync(dshPackage)) {
+  console.error(`ERROR: no @deepseek-ai/dsh install at ${installRoot}.`)
+  console.error('Set DSH_HOME_PACKAGES to the global node_modules directory used by your dsh install.')
+  process.exit(2)
+}
+const require = createRequire(dshPackage)
 const yaml = require('js-yaml')
+const standardFile = join(installRoot, '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai',
+  'dsh-web-app', 'presets', 'standard.patch.yml')
+if (!existsSync(standardFile)) {
+  console.error(`ERROR: built-in standard.patch.yml not found at ${standardFile}.`)
+  console.error('Check the dsh version (baseline 0.2.2-rc.5) or set DSH_HOME_PACKAGES.')
+  process.exit(2)
+}
 const JsExpr = new yaml.Type('tag:yaml.org,2002:js', {
   kind: 'scalar', resolve: d => typeof d === 'string', construct: d => ({ __jsExpr: d }),
 })
@@ -55,7 +86,7 @@ const files = dir => readdirSync(join(repo, dir), { withFileTypes: true }).flatM
 const generated = new Set([
   'cordis.patch.yml', 'generated/persona-prefix.md', 'generated/MANIFEST.json',
   'skills/kaleidosec/SKILL.md', 'skills/kaleidosec/SKILL.md.sha256',
-  ...files('skills/kaleidosec/references'),
+  ...files('skills/kaleidosec/references'), ...files('skills/kaleidosec/modes'),
 ])
 const drift = []
 for (const [name, expected] of Object.entries(manifest.files)) {
@@ -66,11 +97,19 @@ check('no unmanifested generated files',
   [...generated].every(f => f === 'generated/MANIFEST.json' || f in manifest.files))
 check('reference tree is complete', manifest.referenceFiles === files('skills/kaleidosec/references').length,
   `${manifest.referenceFiles} files`)
+check('mode cards shipped', manifest.modeFiles === 2 &&
+  ['standard.md', 'deep.md'].every(n => generated.has(`skills/kaleidosec/modes/${n}`)),
+  `${manifest.modeFiles} files`)
+check('no personal paths in generated products',
+  !/(?:[A-Za-z]:\\|E:\/projects|[A-Za-z]:\/Users)/.test(JSON.stringify(manifest) + read('cordis.patch.yml').split('\n').slice(0, 8).join('\n')))
 
-// 3. every references/ card named in the protocol exists
-const mentioned = new Set([...protocol.matchAll(/references\/([\w./-]+)/g)].map(m => m[1]))
-const missing = [...mentioned].filter(m => m.endsWith('.md') && !generated.has('skills/kaleidosec/references/' + m))
-check('all protocol reference cards shipped', missing.length === 0, missing.join(', ') || `${mentioned.size} mentions`)
+// 3. every references/ or modes/ card named in the protocol exists
+const mentionedRefs = new Set([...protocol.matchAll(/references\/([\w./-]+)/g)].map(m => m[1]))
+const mentionedModes = new Set([...protocol.matchAll(/modes\/([\w./-]+)/g)].map(m => m[1]))
+const missingRefs = [...mentionedRefs].filter(m => m.endsWith('.md') && !generated.has('skills/kaleidosec/references/' + m))
+const missingModes = [...mentionedModes].filter(m => m.endsWith('.md') && !generated.has('skills/kaleidosec/modes/' + m))
+check('all protocol reference cards shipped', missingRefs.length === 0, missingRefs.join(', ') || `${mentionedRefs.size} mentions`)
+check('all protocol mode cards shipped', missingModes.length === 0, missingModes.join(', ') || `${mentionedModes.size} mentions: ${[...mentionedModes].join(', ')}`)
 
 // 4. the patch layer itself
 const patches = loadYaml(join(repo, 'cordis.patch.yml'))
@@ -87,10 +126,29 @@ check('patch prefix == generated prefix', persona.config.prefix === prefix)
 check('customSkillDirs points inside the bundle',
   skillfs?.config?.customSkillDirs?.[0]?.__jsExpr?.includes("resolve('kaleidosec-dsh/package.json')") &&
   skillfs.config.customSkillDirs[0].__jsExpr.includes("'skills', 'kaleidosec'"))
-const standardFile = 'C:/Users/Aquan/AppData/Roaming/npm/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml'
 const standardIds = new Set(loadYaml(standardFile)[0].insert[0].config.plugins.map(e => e.id))
 const extraIds = plugins.map(p => p.id).filter(id => !standardIds.has(id))
 check('no new tool rows beyond preset-standard', extraIds.length === 0, extraIds.join(', ') || `${plugins.length} standard rows`)
+// The only permitted differences from built-in standard are the two designed
+// ones; every other field including plan-mode.config.section must be identical.
+const standardPlugins = loadYaml(standardFile)[0].insert[0].config.plugins
+const fieldDiffs = []
+const walk = (id, x, y, path = '') => {
+  if (typeof x !== typeof y || x === null || y === null || typeof x !== 'object') {
+    if (x !== y) fieldDiffs.push(`${id}${path}`)
+    return
+  }
+  if (Array.isArray(x)) {
+    if (!Array.isArray(y) || x.length !== y.length) { fieldDiffs.push(`${id}${path}[len]`); return }
+    x.forEach((v, i) => walk(id, v, y[i], `${path}[${i}]`))
+    return
+  }
+  for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(id, x[k], y[k], `${path}.${k}`)
+}
+for (let i = 0; i < standardPlugins.length; i++) walk(standardPlugins[i].id, standardPlugins[i], plugins[i])
+const unexpected = fieldDiffs.filter(d => !d.startsWith('persona.config.prefix') && !d.startsWith('skill-filesystem.config.customSkillDirs'))
+check('only designed field differences from standard', unexpected.length === 0,
+  unexpected.join(', ') || `${fieldDiffs.length} designed differences`)
 check('no UI / storage / JS plugin rows', !/storage-|ui-|preset-root|\.js\b/.test(JSON.stringify(row)))
 
 // 5. optional: verify a real `dsh --dump-config --patch ./cordis.patch.yml` tree
