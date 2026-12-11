@@ -27,6 +27,8 @@
     "skills/",
     "scripts/",
     "README.md",
+    "README.en.md",
+    "images/",
     "LICENSE"
   ],
   "dsh": {
