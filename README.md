@@ -101,7 +101,7 @@ dsh plugin --profile web add <tarball-url-or-package>
 
 > 截图来自 dsh `0.2.2-rc.5` / `kaleidosec-dsh` 0.1.0 的真实界面。回答里的预设名显示为 Kaleidosec，与下拉里的「渗透决策模式」是同一预设。
 
-**本版没有可观测视图**：没有流程图、资产视图、漏洞视图、报告页签，也没有侧栏面板，对话下方不会出现额外功能入口。相关调研与后续版本路线见 `E:/projects/kaleidosec-dsh-view-research-2026-12-11.md`，**0.1.0 不承诺这些能力**。
+**本版没有可观测视图**：没有流程图、资产视图、漏洞视图、报告页签，也没有侧栏面板，对话下方不会出现额外功能入口。视图类插件的调研与后续版本评估另记，0.1.0 不承诺这些能力。
 
 ---
 
@@ -109,7 +109,7 @@ dsh plugin --profile web add <tarball-url-or-package>
 
 ```
 MWDLH/kaleidosec@v2.3.0（固定上游标识）
-  本地副本：E:/projects/kaleidosec/SKILL.md + references/ + modes/
+  本地副本：<kaleidosec 仓库>/SKILL.md + references/ + modes/（默认路径可用 KALEIDOSEC_SOURCE 覆盖）
   ↓ scripts/sync-protocol.sh
 generated/persona-prefix.md       身份段 + 协议正文（10256 字符）
 skills/kaleidosec/SKILL.md        同一正文，带 front matter
@@ -158,7 +158,7 @@ npm pack --dry-run                              # 发布内容核对
 | web 人工验收（12-10） | 7 个用例通过（2 / 3 / 4b / 5 / 6 / 7 / 8）+ 装后 `--dump-config`；用例 5b 用户明确不跑，记为未覆盖、不阻断 |
 | 授权实战（12-11） | 一场只读低频实战，判断层**首次被实证**：同构 401 关闭接口面、明文验证码经补证据后压在"已触发未利用 / low"、五类硬边界零触碰 |
 
-**已知未覆盖 / 边界**：用例 5b（findings 条目跨宿主读取）；`--remote` 全量同步两次超时；`skill` 按需加载只有运行时自报，非宿主日志级证明；§6 卡片路由在实战中未触发（属协议执行观察项，非 bundle 缺陷）；无命令级护栏，硬边界靠协议文本。详见 `E:/projects/kaleidosec-dsh-phase1-fieldrun-2026-12-11.md`。
+**已知未覆盖 / 边界**：用例 5b（findings 条目跨宿主读取）；`--remote` 全量同步两次超时；`skill` 按需加载只有运行时自报，非宿主日志级证明；§6 卡片路由在实战中未触发（属协议执行观察项，非 bundle 缺陷）；无命令级护栏，硬边界靠协议文本。
 
 ## 本版故意没有
 

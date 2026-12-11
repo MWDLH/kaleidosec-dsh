@@ -62,13 +62,13 @@ The answer should be three lines — preset name, protocol title, the five hard-
 
 The model's preset name reads "Kaleidosec"; that is the same preset as 「渗透决策模式」 in the dropdown.
 
-**This version has no observability view**: no flow chart, asset/vulnerability view, report tab, or sidebar panel. Nothing is added below the conversation. None of these are promised in 0.1.0; see `E:/projects/kaleidosec-dsh-view-research-2026-12-11.md` for the research and later-version route.
+**This version has no observability view**: no flow chart, asset/vulnerability view, report tab, or sidebar panel. Nothing is added below the conversation. None of these are promised in 0.1.0; research and later-version evaluation are tracked separately.
 
 ## Single source of truth
 
 ```
 MWDLH/kaleidosec@v2.3.0 (fixed upstream identity)
-  local copy: E:/projects/kaleidosec/SKILL.md + references/ + modes/
+  local copy: <kaleidosec repo>/SKILL.md + references/ + modes/ (override via KALEIDOSEC_SOURCE)
   remote:     --remote fallback (experimental, see Limitations)
   ↓ scripts/sync-protocol.sh
 generated/persona-prefix.md       minimal identity + protocol body (committed)
@@ -115,7 +115,7 @@ This bundle writes nothing outside the following, and never touches `~/.dsh/cord
 - Human web-GUI acceptance: 7 cases passed (2 / 3 / 4b / 5 / 6 / 7 / 8) plus the post-install dump-config case; case 5b deliberately not run (uncovered, non-blocking).
 - One authorized, read-only-first, low-frequency engagement gave the first evidence that the judgment layer changes decisions: homogeneous 401s closed an interface surface, a plaintext captcha answer was upgraded only after an extra verification request and kept at "triggered, not exploited / low", and the five hard-boundary classes were untouched. Conclusion: functionally complete, no code change needed for release.
 
-**Honest limits**: §6 routing cards were not read during that engagement though their signals appeared (runtime protocol-execution observation, not a bundle defect — all cards ship and are readable); one trailing-slash variant sat in a grey zone of the authorization wording; the four homogeneous 401s sample one global auth filter, so the correct claim is "none found within the authorized surface", not "none exists". There is no command-level guard in the dsh version — hard boundaries are enforced by protocol text. `--remote` full sync remains experimental; case 5b and host-log-level proof of the `skill` tool remain uncovered. Full analysis: `E:/projects/kaleidosec-dsh-phase1-fieldrun-2026-12-11.md`.
+**Honest limits**: §6 routing cards were not read during that engagement though their signals appeared (runtime protocol-execution observation, not a bundle defect — all cards ship and are readable); one trailing-slash variant sat in a grey zone of the authorization wording; the four homogeneous 401s sample one global auth filter, so the correct claim is "none found within the authorized surface", not "none exists". There is no command-level guard in the dsh version — hard boundaries are enforced by protocol text. `--remote` full sync remains experimental; case 5b and host-log-level proof of the `skill` tool remain uncovered.
 
 ## What this version deliberately does not have
 
