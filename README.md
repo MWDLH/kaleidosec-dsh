@@ -64,12 +64,11 @@
 ## 安装
 
 ```bash
-# 本地 tarball（离线 / 首版试用）
-npm pack
-dsh plugin --profile web add ./kaleidosec-dsh-0.1.0.tgz
+# 从 v0.1.0 Release 安装
+dsh plugin --profile web add https://github.com/MWDLH/kaleidosec-dsh/releases/download/v0.1.0/kaleidosec-dsh-0.1.0.tgz
 
-# 或从已发布的包 / tarball URL
-dsh plugin --profile web add <tarball-url-or-package>
+# 或本地打包（离线 / 开发用）：npm pack 后
+dsh plugin --profile web add ./kaleidosec-dsh-0.1.0.tgz
 ```
 
 然后**重启 dsh web 应用**，开**新会话**，在 Agent 预设下拉里选「渗透决策模式」。选择是逐会话的，别的会话不会被注入。

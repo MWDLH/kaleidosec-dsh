@@ -27,12 +27,11 @@ The preset inherits the `standard` tool rows **field-for-field** (23 rows), with
 ## Install
 
 ```bash
-# local tarball (offline / first-version testing)
-npm pack
-dsh plugin --profile web add ./kaleidosec-dsh-0.1.0.tgz
+# install from the v0.1.0 release
+dsh plugin --profile web add https://github.com/MWDLH/kaleidosec-dsh/releases/download/v0.1.0/kaleidosec-dsh-0.1.0.tgz
 
-# or from a published package/tarball URL
-dsh plugin --profile web add <tarball-url-or-package>
+# or from a local tarball (offline / development): run npm pack, then
+dsh plugin --profile web add ./kaleidosec-dsh-0.1.0.tgz
 ```
 
 Then **restart the dsh web app**, open a **new session**, and choose 「渗透决策模式」 in the Agent preset dropdown. Selection is per session; nothing is injected into other sessions.
