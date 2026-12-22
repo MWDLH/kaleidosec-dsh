@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "readOnlyViews": true,
+  "allowedWrites": [
+    {
+      "scope": "command-level fallback audit",
+      "path": "<DSH_HOME>/kaleidosec-dsh/guard-history.jsonl",
+      "writes": "deny events only",
+      "introduced": "0.2.1"
+    },
+    {
+      "scope": "report generation (not shipped yet)",
+      "path": "defined at the report version's review",
+      "writes": "deliverable report file, including the Findings section's human-judged severity and rationale",
+      "introduced": "later version",
+      "note": "the only severity write; there is no report draft entity and no view-side write"
+    }
+  ],
+  "forbidden": [
+    "writing findings/F-00N.md or state.json from a view",
+    "writing a task ledger or installation-level asset/finding store",
+    "appending events to the host session log",
+    "deleting findings/, notes/ or state.json content"
+  ],
+  "readStrategy": "once-per-file-at-view-open: one read per file at view open; finding headers cached in memory for the view lifetime; bounded by 2000 headers; no blind polling or incremental scan; event-driven re-read when the workspaceFiles.changes stream reports a change in the session task directory (stream preferred, no polling while active; a 10s visible-only state poll fallback runs only when the stream is unavailable or ends); the manual refresh button re-runs the same load once",
+  "knownLimits": [
+    "views do not verify authorization scope: simplified state.json has no scope/authorization fields; a human confirms scope from the authorization document",
+    "notes/ has no view entry in this version; the report template's Unverified Observations section covers it later",
+    "each session's view reads only its own .kaleidosec/tasks/<sessionId>/ directory; other tasks and legacy root/engagements files are not listed in the view (R-11b withdrew the R-9a legacy view; the files stay on disk read-only)",
+    "asset matching uses deterministic normalization and may still miss inconsistent free-text labels"
+  ]
+}

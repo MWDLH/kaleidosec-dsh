@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "levels": ["严重", "高危", "中危", "低危"],
+  "placeholder": "待确认",
+  "rationale": "required at human final judgment",
+  "upperBound": "verification",
+  "verificationLevels": ["疑似", "已触发未利用", "完整利用链", "影响证明"],
+  "sortKey": "severity",
+  "notes": [
+    "The formal severity value is given by a human at report generation, never by the model, a title, or a verification mapping.",
+    "Verification is an upper bound preventing overstatement, not a severity scale.",
+    "Views in this version hold only a conservative placeholder and UI-session prefilter marks; no severity is written to disk."
+  ]
+}
