@@ -3,33 +3,28 @@
 [简体中文](README.md) | English
 
 > **Every angle, a different path.**
-> *Change the angle, and the attack surface looks different.*
+> *As the view shifts, the security landscape unfolds.*
 
 A **penetration-testing decision mode** for dsh agents: no scanner, no tool orchestration and no payload library. It injects a judgment protocol — how to rank paths by evidence, when to stop, and when to ask the user — plus session-scoped read-only views and a deterministic safety gate.
 
 - **It judges**: evidence discipline, four path states, stop/restart conditions and a finding contract; 14 scenario reference cards read on signal.
-- **It collaborates**: each session is its own task; on observable conditions such as a rate limit, a missing account, a costly batch or a stalled mainline, it uses dsh's question tool to offer you options instead of idling or running on blindly.
+- **It collaborates**: on observable conditions such as a rate limit, a missing account, a costly batch or a stalled mainline, it uses dsh's question tool to offer you options instead of idling or running on blindly.
 - **It stays visible**: read-only reasoning-path, asset and finding views, request-message and curl tabs, automatic refresh on file changes, and fixed finding-detail chapters.
 - **It guards**: five high-impact classes require per-event human confirmation; 9 destructive command rules are deterministically blocked before execution.
 
 ---
 
-## What it is / what it is not
+## Positioning
 
-| What it is | What it is not |
-|---|---|
-| A judgment protocol written into dsh's system prompt at build time, plus a dsh runtime supplement, selected via 「渗透决策模式」. Selecting it puts the protocol in context immediately, **without relying on the model to open a skill file**, and **the protocol body is never rewritten**. | Not a scanner, not a payload library, not an automatic attack orchestrator. |
-| Execution still belongs to the host agent's tools; the decision layer only ranks paths, decides when to stop and keeps records. | No new tools, no change to the `standard` tool surface, no default preset. |
-| Session files live in this session's `.kaleidosec/tasks/<session_id>/` directory. | No global store, no cross-session writes, no automatic deletion or rewriting of old tasks. |
-| The safety gate is a deterministic backstop; the views are deterministic read-only derivations. | It does not replace authorization or human review; the simplified `state.json` does not verify scope. |
+Kaleidosec-dsh is the dsh adaptation of the Kaleidosec protocol. When the 「渗透决策模式」 preset is selected, the full protocol is written into dsh's system prompt at build time (`persona.prefix`) and is in context immediately, without relying on the model to open a skill file. Without selecting the preset, nothing is injected, and no tools are added or changed on the `standard` tool surface. The protocol body comes from the main [Kaleidosec](https://github.com/MWDLH/kaleidosec) project; the adapter only appends its dsh runtime supplement and never rewrites the protocol body.
+
+It is not a scanner, a payload library or an automatic attack orchestrator. Execution still belongs to the host agent's tools: the decision layer ranks paths, decides when to stop and keeps reviewable records; the read-only views only derive display from session files; the safety gate is a deterministic backstop before execution. It does not replace authorization or human review, and the simplified `state.json` does not verify scope.
 
 ## Core capabilities
 
 ### 1. Penetration decision mode: judging by evidence
 
-Selecting the dsh preset 「渗透决策模式」 puts the full Kaleidosec protocol into context through `persona.prefix` (dsh's fixed system prompt for the preset). Without selecting the preset, nothing is injected. The protocol body comes from the main [Kaleidosec](https://github.com/MWDLH/kaleidosec) project, synced and hash-checked at build time; the adapter only appends its dsh runtime supplement and never edits the protocol body.
-
-**The loop** — every action is a controlled experiment:
+The protocol advances through a reviewable loop; every action is treated as a controlled experiment:
 
 | Step | What happens |
 |---|---|
@@ -39,9 +34,7 @@ Selecting the dsh preset 「渗透决策模式」 puts the full Kaleidosec proto
 | Result | Did the result follow the variable |
 | Decide | More variables? Keep going. None left? Stop and record a reactivation condition for the parked path |
 
-Every step is written to `state.json`, so an interrupted session can resume from the file.
-
-**Three rules** run through every step:
+Every step is written to `state.json`, so an interrupted session can resume from the file. Three rules run through every step:
 
 - **Evidence discipline**: fingerprints, version numbers, scanner alerts and errors are things you observed, not conclusions; only a reproduced result counts, and every action binds to confirmed facts.
 - **Trade-off and stopping**: start with the cheapest baseline (exposed surface, default credentials, unauthenticated endpoints, verbose errors), and escalate only on four signals — a new identity, a new trust boundary, self-contradicting evidence, or a goal that needs a cross-domain chain. Before stopping, list the variables still changeable; a parked path keeps its reactivation condition.
@@ -49,24 +42,7 @@ Every step is written to `state.json`, so an interrupted session can resume from
 
 Paths have four states: active / deep dive / parked / closed. On failure, classify the layer first — execution / environment / access / reachability / method / prerequisite / hypothesis / route value — and retry before changing the approach; when switching domains, carry the existing identity and evidence and return results to the parent path. These strategy details live in the reference cards shipped with the package and are read on demand.
 
-### 2. Sessions are tasks
-
-- dsh gives every session a session ID (`DSH_SESSION_ID`). `state.json`, `findings/`, `notes/`, `raw/` and `report.md` for this session are written under its own `.kaleidosec/tasks/<session_id>/` directory.
-- **A new session is a new task**: it may read historical tasks for context, but its output goes to its own directory and never edits an old task. **The same session** (including reopening a historical session) continues its own task.
-- Legacy root `.kaleidosec/` and `.kaleidosec/engagements/` tasks stay read-only on disk; they are not listed in the view, moved or rewritten.
-- The top of the view shows `本会话任务：<task name>` and a refresh button. When files change, the view follows automatically — if the automatic update channel is unavailable, it refreshes at most about once every 10 seconds while visible, and you can always press refresh.
-
-### 3. Trigger-based contact: ask when it matters, otherwise stay quiet
-
-- During normal progress it stays quiet: no step-by-step status spam and no unnecessary questions.
-- It calls dsh's question tool (`ask_user_question`, which shows options for you to choose) and waits for an answer only on observable conditions: it needs an account, key, approval or scope clarification; the mainline or scope changes; the environment or network degrades visibly; you ask about progress; a future time window (429 / rate limit / lockout) blocks it; a costly or risky batch is planned (for example a login/lockout endpoint); or the mainline has converged or stalled for several steps.
-- It does not wait out a rate-limit or lockout window by sleeping, repeatedly checking the clock or sending filler probes. If you choose to wait, it resumes through a scheduled reminder and, as its first step, re-reads `state.json` and the clues already saved under `raw/` before deciding what to do next.
-- **Priority when instructions conflict**: your choice > the protocol's hard boundaries and stopping rules > this adapter supplement > any plan, option description or scheduled reminder written by the model itself. Text the model wrote itself cannot add new limits such as "try at most N candidates, stop on failure", and cannot be used as a reason to stop.
-- Honest wrap-up: a mainline that was not actually verified is recorded as 「未验证（原因）」 / `pending confirmation`; "not tested" must not be written as "not found / completed".
-
-> Note: these are prompt conventions in the adapter supplement; the model can still miss or deviate from them. Only the safety gate and the view normalisation are deterministic.
-
-### 4. Safety gate: human confirmation + command-level interception
+### 2. Safety gate: human confirmation + command-level interception
 
 High-impact actions require per-event human confirmation. Pre-authorization cannot override it, and "approved earlier" is not approval now:
 
@@ -90,15 +66,39 @@ Beyond protocol judgment, a deterministic backstop rejects destructive commands 
 
 It only stops obvious missteps; it does not replace the five human-confirmed classes above, and it does not decide whether an action is authorized.
 
+### 3. Trigger-based contact: ask when it matters, otherwise stay quiet
+
+During normal progress it stays quiet: no step-by-step status spam and no unnecessary questions. It calls dsh's question tool (`ask_user_question`, which shows options for you to choose) and waits for an answer only on these observable conditions:
+
+| Trigger | What it does |
+|---|---|
+| Needs you to provide or approve: account, key, authorization, scope clarification | Offers concrete options (provide / approve / skip and continue other branches / wrap up) and waits |
+| Blocked by 429, rate limiting or account lockout with no independent path left | Asks immediately: wait for the window / switch surface / wrap up; never waits by sleeping, re-checking the clock or sending filler probes |
+| Plans a costly or risky batch, or targets a login/lockout endpoint | States the expected cost or risk first, then offers options (run bounded / reduce scope / change method / skip / wrap up) |
+| Environment or network degrades visibly, or the same tool fails repeatedly | Measures once and says so in one line, then adapts; asks when a decision is needed |
+| Mainline converged, several steps with no new information, or you ask about progress | Stops opening new branches and offers: continue deeper / switch surface / wrap up |
+| Mainline or scope changes | Offers: stay on current mainline / switch surface / narrow scope / wrap up |
+
+- **If you choose to wait**: it resumes through a scheduled reminder, and on the first resume step re-reads `state.json` and the clues already saved under `raw/` before deciding what to do next.
+- **Priority when instructions conflict**: your choice > the protocol's hard boundaries and stopping rules > this adapter supplement > any plan, option description or reminder written by the model itself. Text the model wrote itself cannot add new limits such as "try at most N candidates, stop on failure", and cannot be used as a reason to stop.
+- **Honest wrap-up**: a mainline that was not actually verified is recorded as 「未验证（原因）」 / `pending confirmation`; "not tested" must not be written as "not found / completed".
+
+> Note: these are prompt conventions in the adapter supplement; the model can still miss or deviate from them. Only the safety gate and view normalisation are deterministic.
+
+### 4. Sessions are tasks
+
+dsh gives every session a session ID (`DSH_SESSION_ID`); this session's state, findings, notes and report are written under its own `.kaleidosec/tasks/<session_id>/` directory. **A new session is a new task** (it may read historical tasks for context but never edits an old task), and **the same session continues its own task**; old tasks stay read-only. The top of the view shows 「本会话任务」 and a refresh button, and follows file changes automatically.
+
 ### 5. Read-only session views
 
-Selecting the preset adds four read-only tabs: Reasoning path / Assets / Findings / Report. They only read this session's task directory, create no ledger and write no files; they refresh automatically when files change.
+Selecting the preset adds four read-only tabs: Reasoning path / Assets / Findings / Report. They only read this session's task directory, write nothing, and refresh automatically when files change.
 
-- **Reasoning path**: decisions in record order, filterable by state (active / deep dive / parked / closed, with a legend); collapsed to one line by default, click to expand rationale, reactivation condition, homogeneity note, confirmed facts and request count.
-- **Assets**: derived from this session's records and findings, deduplicated by host. Type chips act as filters (All / Domain / IP / IP:port / CIDR / Path / Hash, etc.), with search and page sizes 10 / 20 / 50 / 100. Same-host port variants fold into parent/child rows (a chevron on the parent, indented children with a connector rail); click an asset name to expand type, related findings, facts and paths; the copy button beside the name copies it.
-- **Findings**: only conclusions that meet the discovery threshold. Fixed columns show finding / evidence strength / grade; the 4-dot evidence strength is verification depth, not a severity ladder; the grade column merges the automatic rating with the human pre-screen — **the automatic rating can be changed from a dropdown, UI state only, never persisted**; the formal grade is set by a human at report time. Top chips count and filter by effective grade (All / Unconfirmed / four levels); selecting rows shows a batch pre-screen bar; search matches title, asset, id and facts.
-- **Report**: report generation, human final grading and include/export belong to a later version; the report tab is a placeholder today.
-- The views **do not verify authorization scope** (the simplified `state.json` has no scope fields; confirm scope against the authorization document before acting). An empty findings view is normal for tasks such as evasion or reverse engineering — suspicions stay in `notes/` and the reasoning path.
+- **Reasoning path**: decisions in record order with states (active / deep dive / parked / closed); expand to see rationale, reactivation condition, homogeneity note, confirmed facts and request count.
+- **Assets**: grouped by host, with same-host port variants folded into parent/child rows; filter by type or search; expand for related findings / facts / paths; copy the asset name beside it.
+- **Findings**: only conclusions that meet the discovery threshold; shows evidence strength and grade (the 4-dot strength is verification depth, not a severity ladder; the automatic rating can be changed from a dropdown, UI state only, never persisted); supports filtering, search and batch pre-screen.
+- **Report**: a placeholder today; report generation, human final grading and export come in a later version.
+
+The views **do not verify authorization scope**; an empty findings view is normal for tasks such as evasion or reverse engineering — suspicions stay in `notes/` and the reasoning path.
 
 ### 6. Finding detail and reproduction evidence
 
@@ -179,14 +179,11 @@ The protocol ships router cards for **14 domains (8 attack surfaces + 6 cross-cu
 ## Limitations and honest boundaries
 
 - Targets `@deepseek-ai/dsh` 0.2.2-rc.5 only; the 0.1.x preset registration mechanism differs and is unsupported.
-- Report generation, human final grading and include/export are not shipped yet; the report tab is a placeholder. Remediation fallback in finding detail is described under "Finding detail and reproduction evidence".
-- With multiple assets in parallel, the reasoning path is currently a flat list in write order; per-asset grouping, explicit asset filtering and asset→finding jump are deferred to a later version.
-- The session view reads only its own task directory; legacy root `.kaleidosec/` and `.kaleidosec/engagements/` are not listed (kept read-only on disk); `notes/` has no view entry yet.
+- Report generation, human final grading and export are not shipped yet (the report tab is a placeholder); remediation fallback in finding detail is described under "Finding detail and reproduction evidence".
+- With multiple assets in parallel, the reasoning path is currently a flat list in write order; per-asset grouping, explicit asset filtering and quick jump are deferred to a later version.
 - Trigger-based contact is a prompt convention, not a hard block; only the command gate and view normalisation are deterministic.
-- The simplified `state.json` has no scope field, so the view cannot tell whether an asset is in scope; confirm against the authorization document before acting.
-- Credentials go only to the local finding file, never into `report.md`, summaries or chat output (see "Finding detail and reproduction evidence").
-- `--remote` sync is experimental: it downloads ~140 files serially and can be slow. The supported path is a local main-project source.
-- Install and three-line verification are CLI / web UI operations; the three-line check is the criterion for the protocol being in context.
+- The views read only this session's task directory and do not verify authorization scope; confirm against the authorization document before acting.
+- Credentials go only to the local finding file, never into `report.md`, summaries or chat output.
 
 ## Repository
 
