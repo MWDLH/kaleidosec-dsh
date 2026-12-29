@@ -17,7 +17,7 @@
  * the built product strings separately.
  */
 import { readFileSync } from 'node:fs'
-import { prefilter, pathNodes, assetRows, assetType, viewMeta, findingRows, normalizeRating, ratingFromText, parseReportSeverities, originalAssetOf, vulnPathOf, formatRecorded, extractHttpPacket, extractCommandBlock, extractExpectedBlocks } from '../src/client-entry.js'
+import { prefilter, pathNodes, assetRows, assetType, assetList, assetDetailOf, overviewOf, viewMeta, findingRows, normalizeRating, ratingFromText, parseReportSeverities, originalAssetOf, vulnPathOf, formatRecorded, extractHttpPacket, extractCommandBlock, extractExpectedBlocks } from '../src/client-entry.js'
 
 const src = readFileSync('lib/client.js', 'utf8')
 let factory = null
@@ -636,13 +636,13 @@ async function run() {
     realRows[0].id === 'findings/F-001.md' && realRows[0].title === '老板端账号使用默认弱口令' &&
     realRows[0].severity === '高危' && realRows[0].recorded === '' &&
     realNodes[0].title === 'admin-surface-baseline' && realNodes[1].title === 'negative-qty-order-test' &&
-    rTexts.some(t => typeof t === 'string' && t.includes('本会话任务：eng-real')) &&
+    rTexts.every(t => typeof t !== 'string' || !t.includes('本会话任务')) &&
     !rTexts.some(t => typeof t === 'string' && (t.includes('旧任务') || t.includes('engagements/'))),
     'R-11 real-shape fixture: findings from suffix evidence, path name titles, stable display', JSON.stringify([realRows, realNodes.map(n => n.title), rTexts.slice(0, 16)]))
   const rSel = walk(tR.render()).find(n => n.props?.className === 'ks-task-select')
   const rRefresh = walk(tR.render()).find(n => n.tag === 'button' && n.props?.className === 'ks-refresh-btn')
   assert(!rSel && rRefresh && typeof rRefresh.props.onClick === 'function' && LS.size === 0,
-    'R-11b task bar is own-task label + refresh only; no select and no localStorage', JSON.stringify([!!rSel, !!rRefresh, LS.size]))
+    'R-11b task bar removed: guide-row refresh only, no select and no localStorage', JSON.stringify([!!rSel, !!rRefresh, LS.size]))
   const tMis = boot({ ...realShapeState, engagement_id: 'eng-mis', session_id: 's-other' }, REAL_FINDING_HEAD)
   await new Promise(r => setTimeout(r, 100))
   assert(strings(tMis.render()).some(t => typeof t === 'string' && t.includes('本会话任务：eng-mis（目录名与内容不符）')),
@@ -662,7 +662,7 @@ async function run() {
   const eTexts = strings(tEmpty.render())
   assert(tEmpty.stateVals[10] && tEmpty.stateVals[10].available === false &&
     eTexts.some(t => typeof t === 'string' && t.includes('本会话还没有任务记录')) &&
-    eTexts.some(t => typeof t === 'string' && t === '本会话任务：暂无任务') &&
+    !eTexts.some(t => typeof t === 'string' && t.includes('本会话任务')) &&
     !tEmpty.readLog.some(p => p === '.kaleidosec/state.json' || p.includes('/engagements/')),
     'R-11 new session without own task shows empty state and does not read legacy root/engagements', JSON.stringify([tEmpty.stateVals[10], tEmpty.readLog]))
   const reBtn = walk(tEmpty.render()).find(n => n.tag === 'button' && n.props?.className === 'ks-refresh-btn')
@@ -672,7 +672,7 @@ async function run() {
   await new Promise(r => setTimeout(r, 100))
   const eAfter = strings(tEmpty.render())
   assert(tEmpty.stateVals[10] && tEmpty.stateVals[10].available && tEmpty.stateVals[10].state.engagement_id === 'eng-own' &&
-    eAfter.some(t => typeof t === 'string' && t === '本会话任务：eng-own'),
+    !eAfter.some(t => typeof t === 'string' && t.includes('本会话任务')),
     'R-11 refresh loads the own task once it exists', JSON.stringify([tEmpty.stateVals[10] && tEmpty.stateVals[10].state, eAfter.slice(0, 12)]))
   const tSA = boot({ ...realShapeState, session_id: 'sA', engagement_id: 'eng-A' }, FINDING_HEAD, true, { sessionId: 'sA' })
   const tSB = boot({ ...realShapeState, session_id: 'sB', engagement_id: 'eng-B' }, FINDING_HEAD, true, { sessionId: 'sB' })
@@ -1055,6 +1055,413 @@ async function run() {
   assert(emptyTexts.includes('本次没有达到发现门槛的结论') && emptyTexts.includes('疑点留在 notes/ 与推理路径中') &&
     !emptyTexts.some(t => typeof t === 'string' && t.includes('疑点留在 notes/ 与推理路径中。')),
     'R-15 findings empty-state hint drops the trailing period', JSON.stringify(emptyTexts.slice(0, 20)))
+
+  // ===== R-16 results-first landing, traceability drill-down, scale guards =====
+  const r16State = {
+    engagement_id: 'eng-r16', session_id: 's1',
+    paths: [
+      { id: 'P-001', title: '进行中路径', status: 'active' },
+      { id: 'P-002', title: '挂起路径', status: 'parked', why: '缺账号', reactivate: '客户提供账号' },
+      { id: 'P-003', title: '已关闭路径', status: 'closed', why: '完成' },
+    ],
+    confirmed: [], findings: [{ id: 'F-001', file: '.kaleidosec/findings/F-001.md' }],
+    targets: ['www.example.test'], rejected: [], pending: [{ item: '待确认事项甲', waiting_on: '客户回复' }],
+  }
+  const r16 = boot(r16State, FINDING_HEAD)
+  await new Promise(r => setTimeout(r, 80))
+  const r16Tree0 = r16.render()
+  const r16Texts0 = strings(r16Tree0)
+  const tabBtns16 = walk(r16Tree0).filter(n => n.tag === 'button' && String(n.props?.className || '').split(' ').includes('ks-tab'))
+  const tabLabels16 = tabBtns16.map(b => strings(b.props.children).join(''))
+  assert(r16.stateVals[0] === 'findings' && JSON.stringify(tabLabels16) === JSON.stringify(['发现', '推理路径', '资产', '报告']),
+    'R-16 default landing is findings', JSON.stringify([r16.stateVals[0], tabLabels16]))
+  const r16Guide = walk(r16Tree0).find(n => n.props?.className === 'ks-guide')
+  assert(r16Guide && walk(r16Guide).some(n => n.props?.className === 'ks-refresh-btn') &&
+    !walk(r16Tree0).some(n => String(n.props?.className || '').includes('ks-task')),
+    'R-18 refresh button lives on the guide row and no task bar is rendered', JSON.stringify(r16Texts0.slice(0, 10)))
+  assert(!r16Texts0.some(t => typeof t === 'string' && (t.includes('资产 1') || t.includes('进行中') || t.includes('完成率'))) &&
+    !walk(r16Tree0).some(n => String(n.props?.className || '').includes('ks-overview')),
+    'R-16 overview strip removed', JSON.stringify(r16Texts0.slice(0, 20)))
+  const subTabBtns0 = walk(r16Tree0).filter(n => n.tag === 'button' && String(n.props?.className || '').split(' ').includes('ks-subtab'))
+  assert(!r16Texts0.some(t => String(t).includes('需要你处理：挂起')) &&
+    subTabBtns0.map(b => strings(b.props.children).join('')).join('|') === '发现 1|待处理 2' &&
+    r16Texts0.some(t => typeof t === 'string' && t.includes('回归夹具发现标题')) && !r16Texts0.some(t => String(t).includes('重开条件：')),
+    'R-16 needs-you block replaced by findings/待处理 sub-tabs', JSON.stringify(subTabBtns0.map(b => strings(b.props.children).join(''))))
+  const needsTabBtn = subTabBtns0.find(b => strings(b.props.children).join('') === '待处理 2')
+  needsTabBtn.props.onClick()
+  const r16NeedsTree = r16.render()
+  const r16NeedsTexts = strings(r16NeedsTree)
+  assert(r16.stateVals[23] === 'needs' &&
+    r16NeedsTexts.includes('挂起路径') && r16NeedsTexts.includes('重开条件：客户提供账号') &&
+    r16NeedsTexts.includes('待确认事项甲') && r16NeedsTexts.includes('等待：客户回复') &&
+    r16NeedsTexts.includes('共 2 条') && !r16NeedsTexts.includes('F-001'),
+    'R-16 待处理 sub-tab lists parked and pending with findings list not rendered', JSON.stringify(r16NeedsTexts.filter(t => String(t).includes('重开条件') || String(t).includes('等待：') || String(t).includes('共 '))))
+  const parkedBtn = walk(r16NeedsTree).find(n => n.tag === 'button' && n.props?.className === 'ks-needs-row' && strings(n.props.children).join('').includes('挂起路径'))
+  assert(parkedBtn && typeof parkedBtn.props.onClick === 'function', 'R-16 needs-you parked row is a button')
+  parkedBtn.props.onClick()
+  const r16Tree1 = r16.render()
+  const r16Texts1 = strings(r16Tree1)
+  const focusItems = walk(r16Tree1).filter(n => String(n.props?.className || '').split(' ').includes('ks-timeline-item') && String(n.props?.className || '').split(' ').includes('ks-path-focus'))
+  const backBtn = walk(r16Tree1).find(n => n.tag === 'button' && n.props?.className === 'ks-back-btn')
+  assert(r16.stateVals[0] === 'path' && r16.stateVals[9] === '' && r16.stateVals[18] === 'P-002' && r16.stateVals[5]['P-002'] === true &&
+    focusItems.length === 1 && r16Texts1.includes('处理依据') && r16Texts1.includes('客户提供账号') &&
+    r16.stateVals[20] && r16.stateVals[20].tab === 'findings' && backBtn && strings(backBtn.props.children).join('') === '← 返回发现',
+    'R-16 待处理 parked row jumps to the path with a return button', JSON.stringify([r16.stateVals[0], r16.stateVals[18], r16.stateVals[5], focusItems.length, r16.stateVals[20]]))
+  backBtn.props.onClick()
+  const r16BackTree = r16.render()
+  assert(r16.stateVals[0] === 'findings' && r16.stateVals[23] === 'needs' && r16.stateVals[20] === null && r16.stateVals[18] === '' &&
+    !walk(r16BackTree).some(n => n.props?.className === 'ks-back-btn') && strings(r16BackTree).includes('重开条件：客户提供账号'),
+    'R-16 return button restores findings 待处理 sub-tab and clears returnTo', JSON.stringify([r16.stateVals[0], r16.stateVals[23], r16.stateVals[20]]))
+  const findingsTabBtn = tabBtns16.find(b => strings(b.props.children).join('') === '发现')
+  findingsTabBtn.props.onClick()
+  assert(r16.stateVals[0] === 'findings' && r16.stateVals[18] === '', 'R-16 tab switch clears path focus', JSON.stringify([r16.stateVals[0], r16.stateVals[18]]))
+
+  const manyParked = Array.from({ length: 25 }, (_, i) => ({ id: 'P-' + String(i + 1).padStart(3, '0'), title: '挂起' + i, status: 'parked', why: '原因' + i, reactivate: '条件' + i }))
+  const manyPending = Array.from({ length: 6 }, (_, i) => ({ item: '事' + i, waiting_on: '等' + i }))
+  const manyFindings = Array.from({ length: 25 }, (_, i) => ({ id: 'F-' + String(i + 1).padStart(3, '0'), file: '.kaleidosec/findings/F-' + String(i + 1).padStart(3, '0') + '.md', title: '多发现' + i, severity: '低危' }))
+  const np = boot({ engagement_id: 'eng-np', session_id: 's1', paths: manyParked, confirmed: [], findings: manyFindings, targets: [], rejected: [], pending: manyPending }, FINDING_HEAD, true, {
+    read: async (sid, path) => /\/findings\/F-\d+\.md$/.test(path) ? { ok: true, value: { text: '- verification: 已触发未利用\n- asset: https://www.example.test/api/x\n- path: P-001\n- facts: CF-001\n', lines: 4, eof: true } } : null,
+  })
+  await new Promise(r => setTimeout(r, 150))
+  const npTexts = strings(np.render())
+  const npSub = walk(np.render()).filter(n => n.tag === 'button' && String(n.props?.className || '').split(' ').includes('ks-subtab'))
+  assert(npTexts.includes('发现 25') && npTexts.includes('待处理 31') && npSub.length === 2,
+    'R-16 needs sub-tab count equals parked plus pending', JSON.stringify(npTexts.slice(0, 14)))
+  const npNext1 = walk(np.render()).find(n => n.tag === 'button' && strings(n.props.children).join('') === '下一页')
+  npNext1.props.onClick()
+  assert(np.stateVals[4] === 1, 'R-16 findings list advances to page 2', JSON.stringify(np.stateVals[4]))
+  const npNeeds = walk(np.render()).find(n => n.tag === 'button' && String(n.props?.className || '').includes('ks-subtab') && strings(n.props.children).join('') === '待处理 31')
+  npNeeds.props.onClick()
+  const npNeedsTree = np.render()
+  const npNeedsTexts = strings(npNeedsTree)
+  const npRows = walk(npNeedsTree).filter(n => String(n.props?.className || '').split(' ').includes('ks-needs-row'))
+  const npNext2 = walk(npNeedsTree).find(n => n.tag === 'button' && strings(n.props.children).join('') === '下一页')
+  assert(np.stateVals[23] === 'needs' && npRows.length === 20 && npNeedsTexts.includes('共 31 条') && npNeedsTexts.includes('挂起0') && !npNeedsTexts.includes('挂起20') && npNext2,
+    'R-16 待处理 sub-tab paginates like findings', JSON.stringify([npRows.length, npNeedsTexts.filter(t => String(t).includes('条'))]))
+  const npChip = v => walk(np.render()).find(n => n.tag === 'button' && String(n.props?.className || '').includes('ks-chip') && n.props['data-value'] === v)
+  assert(walk(npNeedsTree).some(n => n.props?.placeholder === '搜索待处理（标题 / 说明）') && npNeedsTexts.includes('全部') && npChip('parked') && npChip('pending'),
+    'R-18 待处理 sub-tab has its own filter row', JSON.stringify(npNeedsTexts.slice(0, 20)))
+  npChip('parked').props.onClick()
+  const npParkedTexts = strings(np.render())
+  assert(np.stateVals[25] === 'parked' && npParkedTexts.includes('共 25 条'), 'R-18 待处理 parked chip filters the list', JSON.stringify([np.stateVals[25], npParkedTexts.filter(t => String(t).includes('共 '))]))
+  npChip('pending').props.onClick()
+  const npPendingTree = np.render()
+  const npPendingRows = walk(npPendingTree).filter(n => String(n.props?.className || '').split(' ').includes('ks-needs-row'))
+  assert(np.stateVals[25] === 'pending' && npPendingRows.length === 6 && strings(npPendingTree).includes('事0') && !strings(npPendingTree).includes('挂起0'),
+    'R-18 待处理 pending chip filters the list', JSON.stringify([np.stateVals[25], npPendingRows.length]))
+  walk(np.render()).find(n => n.props?.placeholder === '搜索待处理（标题 / 说明）').props.onChange({ target: { value: '事3' } })
+  const npQueryTree = np.render()
+  assert(np.stateVals[26] === '事3' && walk(npQueryTree).filter(n => String(n.props?.className || '').split(' ').includes('ks-needs-row')).length === 1 &&
+    strings(npQueryTree).includes('共 1 条'),
+    'R-18 待处理 search filters the list', JSON.stringify([np.stateVals[26], strings(npQueryTree).filter(t => String(t).includes('共 '))]))
+  npChip('').props.onClick()
+  walk(np.render()).find(n => n.props?.placeholder === '搜索待处理（标题 / 说明）').props.onChange({ target: { value: '' } })
+  npNext2.props.onClick()
+  const npNeedsTree2 = np.render()
+  assert(np.stateVals[24] === 1 && walk(npNeedsTree2).filter(n => String(n.props?.className || '').split(' ').includes('ks-needs-row')).length === 11 &&
+    np.stateVals[4] === 1,
+    'R-16 待处理 page is isolated from findings page', JSON.stringify([np.stateVals[24], np.stateVals[4]]))
+  const npListBtn = walk(npNeedsTree2).find(n => n.tag === 'button' && String(n.props?.className || '').includes('ks-subtab') && strings(n.props.children).join('') === '发现 25')
+  npListBtn.props.onClick()
+  const npListTexts = strings(np.render())
+  assert(np.stateVals[23] === 'list' && np.stateVals[4] === 1 && np.stateVals[24] === 1 && !npListTexts.includes('挂起0'),
+    'R-16 switching back to findings keeps both sub-tab pages', JSON.stringify([np.stateVals[23], np.stateVals[4], np.stateVals[24]]))
+
+  const pagedPaths = Array.from({ length: 25 }, (_, i) => ({ id: 'P-' + String(i + 1).padStart(3, '0'), title: '路径' + (i + 1), status: 'active' }))
+  const pagedState = {
+    engagement_id: 'eng-pg', session_id: 's1', paths: pagedPaths,
+    confirmed: [{ id: 'CF-001', path: 'P-021', evidence: 'findings/F-001.md', fact: '事实甲' }],
+    findings: [{ id: 'F-001', file: '.kaleidosec/findings/F-001.md' }],
+    targets: ['www.example.test'], rejected: [], pending: [],
+  }
+  const PG_HEAD = '- verification: 已触发未利用\n- asset: https://www.example.test/api/x\n- path: P-021\n- facts: CF-001\n\n# F-001 跨页定位\n\n## 影响\n- 评级：中'
+  const pg = boot(pagedState, PG_HEAD)
+  await new Promise(r => setTimeout(r, 80))
+  pg.stateVals[5] = { 0: true }
+  const pgTree0 = pg.render()
+  const pgTexts0 = strings(pgTree0)
+  const pathLinkBtn = walk(pgTree0).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === '路径21')
+  assert(pgTexts0.includes('关联路径') && pathLinkBtn && !pgTexts0.includes('CF-001'),
+    'R-16 finding detail adds clickable 关联路径 without internal fact ids', JSON.stringify(pgTexts0.filter(t => String(t).includes('路径21') || String(t).includes('CF-001'))))
+  pathLinkBtn.props.onClick()
+  const pgTree1 = pg.render()
+  const pgTexts1 = strings(pgTree1)
+  const pgItems1 = walk(pgTree1).filter(n => String(n.props?.className || '').split(' ').includes('ks-timeline-item'))
+  const pgFocus1 = pgItems1.filter(n => String(n.props?.className || '').split(' ').includes('ks-path-focus'))
+  assert(pg.stateVals[0] === 'path' && pg.stateVals[4] === 1 && pg.stateVals[18] === 'P-021' && pg.stateVals[5]['P-021'] === true &&
+    pgItems1.length === 5 && pgFocus1.length === 1 && pgTexts1.includes('共 25 条') && pgTexts1.includes('2 / 2') && pgTexts1.includes('处理依据'),
+    'R-16 path tab paginates and jumping locates the target page', JSON.stringify([pg.stateVals[0], pg.stateVals[4], pgItems1.length, pgFocus1.length]))
+  const prevBtn = walk(pgTree1).find(n => n.tag === 'button' && strings(n.props.children).join('') === '上一页')
+  prevBtn.props.onClick()
+  assert(pg.stateVals[4] === 0 && pg.stateVals[18] === '', 'R-16 pager clears path focus', JSON.stringify([pg.stateVals[4], pg.stateVals[18]]))
+
+  const factState = {
+    engagement_id: 'eng-fact', session_id: 's1',
+    paths: [{ id: 'P-001', title: '路径甲', status: 'active' }, { id: 'P-002', title: '路径乙', status: 'closed' }],
+    confirmed: [{ id: 'CF-001', path: 'P-001', evidence: 'findings/F-001.md', fact: '事实甲' }, { id: 'CF-002', path: 'P-002', evidence: 'raw/x', fact: '事实乙' }],
+    findings: [{ id: 'F-001', file: '.kaleidosec/findings/F-001.md' }], targets: [], rejected: [], pending: [],
+  }
+  const FACT_HEAD = '- verification: 已触发未利用\n- asset: https://www.example.test/api/x\n- path: P-001\n- facts: CF-001, CF-002\n\n# F-001 事实跳转\n\n## 影响\n- 评级：中'
+  const fct = boot(factState, FACT_HEAD)
+  await new Promise(r => setTimeout(r, 80))
+  fct.stateVals[5] = { 0: true }
+  const fctTree = fct.render()
+  const factBtn = walk(fctTree).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === '事实乙')
+  assert(factBtn && typeof factBtn.props.onClick === 'function' && !strings(fctTree).includes('CF-002'),
+    'R-16 finding facts are clickable items without CF ids', JSON.stringify(strings(fctTree).filter(t => String(t).includes('事实'))))
+  factBtn.props.onClick()
+  assert(fct.stateVals[0] === 'path' && fct.stateVals[18] === 'P-002' && fct.stateVals[5]['P-002'] === true,
+    'R-16 clicking a fact jumps to its own path', JSON.stringify([fct.stateVals[0], fct.stateVals[18]]))
+
+  const MISS_HEAD = '- verification: 已触发未利用\n- asset: https://www.example.test/api/x\n- path: P-999\n- facts: CF-001\n\n# F-001 陈旧路径\n\n## 影响\n- 评级：中'
+  const miss = boot(factState, MISS_HEAD)
+  await new Promise(r => setTimeout(r, 80))
+  miss.stateVals[5] = { 0: true }
+  const missTree = miss.render()
+  const missLink = walk(missTree).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === 'P-999')
+  assert(missLink && typeof missLink.props.onClick === 'function', 'R-16 stale path link renders')
+  missLink.props.onClick()
+  assert(miss.stateVals[0] === 'findings' && !miss.stateVals[18], 'R-16 jump to a missing path is a safe no-op', JSON.stringify([miss.stateVals[0], miss.stateVals[18]]))
+
+  const ajState = {
+    engagement_id: 'eng-aj', session_id: 's1',
+    paths: [{ id: 'P-001', title: '资产关联路径', status: 'closed' }],
+    confirmed: [{ id: 'CF-001', path: 'P-001', evidence: 'raw/x', fact: 'www.example.test 基线' }],
+    findings: [], targets: ['www.example.test'], rejected: [], pending: [],
+  }
+  const aj = boot(ajState)
+  await new Promise(r => setTimeout(r, 60))
+  aj.stateVals[0] = 'assets'; aj.stateVals[5] = { 0: true }
+  const ajTree = aj.render()
+  const ajBtn = walk(ajTree).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === '资产关联路径')
+  assert(ajBtn && typeof ajBtn.props.onClick === 'function', 'R-16 asset detail path link is clickable')
+  ajBtn.props.onClick()
+  assert(aj.stateVals[0] === 'path' && aj.stateVals[18] === 'P-001' && aj.stateVals[5]['P-001'] === true,
+    'R-16 asset detail path link jumps to the path', JSON.stringify([aj.stateVals[0], aj.stateVals[18]]))
+
+  const manyFacts = Array.from({ length: 25 }, (_, i) => ({ id: 'CF-' + String(i + 1).padStart(3, '0'), path: 'P-001', evidence: 'raw/x', fact: '事实' + (i + 1) }))
+  const capState = { engagement_id: 'eng-fc', session_id: 's1', paths: [{ id: 'P-001', title: '多事实路径', status: 'active' }], confirmed: manyFacts, findings: [], targets: [], rejected: [], pending: [] }
+  const fc = boot(capState)
+  await new Promise(r => setTimeout(r, 60))
+  fc.stateVals[0] = 'path'; fc.stateVals[5] = { 'P-001': true }
+  const fcTexts = strings(fc.render())
+  assert(fcTexts.includes('事实20') && !fcTexts.includes('事实21') && fcTexts.includes('另有 5 条已确认事实未在此展开（完整见 state.json）'),
+    'R-16 path detail caps facts at 20 with a remainder hint', JSON.stringify(fcTexts.filter(t => String(t).includes('事实') || String(t).includes('另有'))))
+
+  const eofBoot = boot(realState, FINDING_HEAD, true, {
+    read: async (sid, path) => path === '.kaleidosec/tasks/s1/state.json' ? { ok: true, value: { text: JSON.stringify(realState), lines: 10, eof: false } } : null,
+  })
+  await new Promise(r => setTimeout(r, 60))
+  const eofTexts = strings(eofBoot.render())
+  assert(eofBoot.stateVals[10] && eofBoot.stateVals[10].stateIncomplete === true && eofTexts.includes('state.json 未完整读取，以下内容可能不完整。'),
+    'R-16 state.json eof=false shows a visible notice', JSON.stringify([eofBoot.stateVals[10] && eofBoot.stateVals[10].stateIncomplete, eofTexts.filter(t => String(t).includes('未完整读取'))]))
+
+  const CAP_N = 2100
+  const capBigState = {
+    engagement_id: 'eng-cap', session_id: 's1', paths: [], confirmed: [],
+    findings: Array.from({ length: CAP_N }, (_, i) => ({ id: 'F-' + String(i + 1).padStart(4, '0'), file: '.kaleidosec/findings/F-' + String(i + 1).padStart(4, '0') + '.md', title: '大批发现' + (i + 1), severity: '低危' })),
+    targets: [], rejected: [], pending: [],
+  }
+  const capBoot = boot(capBigState, FINDING_HEAD, true, {
+    read: async (sid, path) => /\/findings\/F-\d+\.md$/.test(path) ? { ok: true, value: { text: '- verification: 已触发未利用\n- asset: https://www.example.test/api/x\n- path: \n- facts: \n', lines: 4, eof: true } } : null,
+  })
+  await new Promise(r => setTimeout(r, 500))
+  const capData = capBoot.stateVals[10]
+  const capReads = capBoot.readLog.filter(p => /\/findings\/F-\d+\.md$/.test(p)).length
+  const capTree = capBoot.render()
+  const capTexts = strings(capTree)
+  const capCards = walk(capTree).filter(n => String(n.props?.className || '').split(' ').includes('ks-card-findings')).length
+  assert(capData && capData.headersTruncated && capData.headersTruncated.read === 2000 && capData.headersTruncated.total === CAP_N &&
+    capData.assetsTruncated === true && capReads === 2000 && capCards === 20 &&
+    capTexts.some(t => String(t).includes('仅显示前 2000 个发现（共 2100 个）')) && capTexts.some(t => String(t).includes('资产列表可能不完整')) && capTexts.includes('发现 2100'),
+    'R-16 header reads are capped at 2000 with notices and total count', JSON.stringify([capReads, capData && capData.headersTruncated, capCards, capTexts.slice(0, 12)]))
+
+  const ovUnit = overviewOf({ state: { paths: [{ status: 'active' }, { status: 'deep_dive' }, { status: 'parked' }, { status: 'closed' }], pending: [{ item: 'a' }] }, assets: ['a', 'b'], findings: ['f1'] })
+  assert(ovUnit.assets === 2 && ovUnit.findings === 1 && ovUnit.active === 2 && ovUnit.parked === 1 && ovUnit.pending === 1,
+    'R-16 overviewOf counts facts only', JSON.stringify(ovUnit))
+  const alUnit = assetList({ assets: ['10.0.0.1', 'www.example.test'] })
+  assert(alUnit.length === 2 && alUnit[0].type === 'IP' && alUnit[1].type === '域名' && alUnit[0].searchText.includes('10.0.0.1'),
+    'R-16 assetList returns light rows with type', JSON.stringify(alUnit))
+  const adUnit = assetDetailOf('www.example.test', { assets: ['www.example.test'], confirmed: [{ id: 'CF-1', path: 'P-1', fact: 'www.example.test 基线' }], state: { paths: [{ id: 'P-1', title: '路径一' }] } }, [])
+  assert(adUnit.findings.includes('CF-1') && adUnit.paths.includes('P-1') && adUnit.pathTitles[0].title === '路径一',
+    'R-16 assetDetailOf computes one asset detail', JSON.stringify(adUnit))
+  const indexedOrder = pathNodes({ paths: [{ id: 'P-1', title: 'a', status: 'active' }], confirmed: [{ id: 'CF-2', path: 'P-1', fact: '二' }, { id: 'CF-1', path: 'P-1', fact: '一' }, { id: 'CF-3', path: 'P-2', fact: '三' }] })
+  assert(indexedOrder[0].facts.length === 2 && indexedOrder[0].facts[0].id === 'CF-2' && indexedOrder[0].facts[1].id === 'CF-1',
+    'R-16 pathNodes index preserves confirmed order and isolates other paths', JSON.stringify(indexedOrder[0].facts))
+
+  const mkBigState = n => ({
+    engagement_id: 'eng-big' + n, session_id: 's1',
+    paths: Array.from({ length: n }, (_, i) => ({ id: 'P-' + String(i + 1).padStart(5, '0'), title: '路径' + i, status: ['active', 'deep_dive', 'parked', 'closed'][i % 4], why: '说明' + i, reactivate: i % 4 === 2 ? '条件' + i : '' })),
+    confirmed: Array.from({ length: n }, (_, i) => ({ id: 'CF-' + String(i + 1).padStart(5, '0'), fact: '资产' + i + ' 事实', path: 'P-' + String(i + 1).padStart(5, '0'), evidence: 'findings/F-' + String((i % n) + 1).padStart(5, '0') + '.md' })),
+    findings: Array.from({ length: n }, (_, i) => ({ id: 'F-' + String(i + 1).padStart(5, '0'), file: '.kaleidosec/findings/F-' + String(i + 1).padStart(5, '0') + '.md', title: '发现' + i, severity: '低危' })),
+    targets: Array.from({ length: n }, (_, i) => '10.' + ((i >> 16) & 255) + '.' + ((i >> 8) & 255) + '.' + (i & 255)),
+    rejected: [], pending: [],
+  })
+  const waitLoaded = async (b, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (b.stateVals[10] && b.stateVals[10].available !== undefined) return Date.now() - t0; await new Promise(r => setTimeout(r, 5)) } return -1 }
+  for (const n of [100, 1000, 10000]) {
+    const st = mkBigState(n)
+    const t0 = Date.now()
+    const big = boot(st, FINDING_HEAD, true, {
+      read: async (sid, path) => /\/findings\/F-\d+\.md$/.test(path) ? { ok: true, value: { text: '- verification: 已触发未利用\n- asset: http://10.0.0.1/x\n- path: P-00001\n- facts: CF-00001\n', lines: 4, eof: true } } : null,
+    })
+    const waited = await waitLoaded(big)
+    const firstMs = Date.now() - t0
+    const dataBig = big.stateVals[10]
+    const treeF = big.render()
+    const cardsF = walk(treeF).filter(n => String(n.props?.className || '').split(' ').includes('ks-card-findings')).length
+    const tN0 = Date.now(); pathNodes(dataBig); const deriveMs = Date.now() - tN0
+    big.stateVals[0] = 'path'
+    const treeP = big.render()
+    const itemsP = walk(treeP).filter(n => String(n.props?.className || '').split(' ').includes('ks-timeline-item')).length
+    big.stateVals[0] = 'assets'
+    const tA0 = Date.now()
+    const treeA = big.render()
+    const assetMs = Date.now() - tA0
+    const cardsA = walk(treeA).filter(n => String(n.props?.className || '').split(' ').includes('ks-card-assets')).length
+    big.stateVals[5] = { 0: true }
+    const tD0 = Date.now()
+    big.render()
+    const detailMs = Date.now() - tD0
+    const ok = waited >= 0 && dataBig && dataBig.paths.length === n && cardsF === 20 && itemsP === 20 && cardsA === 20 &&
+      firstMs < 3000 && deriveMs < 500 && assetMs < 1000 && detailMs < 1000
+    assert(ok, `R-16 scale ${n}: first screen and per-tab rows bounded`, JSON.stringify({ n, firstMs, waited, deriveMs, assetMs, detailMs, cardsF, itemsP, cardsA }))
+  }
+
+  const npBackNeeds = walk(np.render()).find(n => n.tag === 'button' && String(n.props?.className || '').includes('ks-subtab') && strings(n.props.children).join('') === '待处理 31')
+  npBackNeeds.props.onClick()
+  const npAssetsTab = walk(np.render()).find(n => n.tag === 'button' && String(n.props?.className || '').split(' ').includes('ks-tab') && strings(n.props.children).join('') === '资产')
+  npAssetsTab.props.onClick()
+  const npFindingsTab = walk(np.render()).find(n => n.tag === 'button' && String(n.props?.className || '').split(' ').includes('ks-tab') && strings(n.props.children).join('') === '发现')
+  npFindingsTab.props.onClick()
+  assert(np.stateVals[0] === 'findings' && np.stateVals[23] === 'needs' && np.stateVals[24] === 1 && strings(np.render()).includes('挂起20'),
+    'R-18 tab memory restores findings 待处理 sub-tab and its page', JSON.stringify([np.stateVals[0], np.stateVals[23], np.stateVals[24]]))
+
+  // ===== R-18 follow-up: tab memory, return button, cross jumps, parked unification =====
+  const memState = {
+    engagement_id: 'eng-mem', session_id: 's1',
+    paths: [{ id: 'P-001', title: '路径甲', status: 'active' }, { id: 'P-002', title: '路径乙', status: 'closed' }],
+    confirmed: [], findings: [{ id: 'F-001', file: '.kaleidosec/findings/F-001.md' }, { id: 'F-002', file: '.kaleidosec/findings/F-002.md' }],
+    targets: ['www.example.test'], rejected: [], pending: [],
+  }
+  const mem = boot(memState, FINDING_HEAD)
+  await new Promise(r => setTimeout(r, 80))
+  const tabBtnByLabel = (b, label) => walk(b.render()).find(n => n.tag === 'button' && String(n.props?.className || '').split(' ').includes('ks-tab') && strings(n.props.children).join('') === label)
+  mem.stateVals[5] = { 0: true }
+  const memTreeOpen = mem.render()
+  assert(strings(memTreeOpen).includes('漏洞名称') && strings(memTreeOpen).includes('回归夹具发现标题'), 'R-18 finding detail opens before switching tabs')
+  tabBtnByLabel(mem, '资产').props.onClick()
+  assert(mem.stateVals[0] === 'assets' && !mem.stateVals[5][0], 'R-18 switching tab saves findings state and starts assets clean', JSON.stringify([mem.stateVals[0], mem.stateVals[5]]))
+  tabBtnByLabel(mem, '发现').props.onClick()
+  const memBackTexts = strings(mem.render())
+  assert(mem.stateVals[0] === 'findings' && mem.stateVals[5][0] === true && memBackTexts.includes('回归夹具发现标题') && memBackTexts.includes('漏洞名称'),
+    'R-18 switching back restores the findings detail state', JSON.stringify([mem.stateVals[0], mem.stateVals[5]]))
+  mem.stateVals[19] = { ...(mem.stateVals[19] || {}), path: { open: { 'P-002': true }, page: 0, picked: {}, levelOpen: {}, batchLevel: '', expandedAssets: {} } }
+  const memTree2 = mem.render()
+  const pathLinkMem = walk(memTree2).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === '路径甲')
+  assert(pathLinkMem, 'R-18 finding detail path link is clickable after restore')
+  pathLinkMem.props.onClick()
+  const memPathTree = mem.render()
+  const memBackBtn = walk(memPathTree).find(n => n.tag === 'button' && n.props?.className === 'ks-back-btn')
+  assert(mem.stateVals[0] === 'path' && mem.stateVals[5]['P-001'] === true && mem.stateVals[5]['P-002'] === true &&
+    mem.stateVals[20] && mem.stateVals[20].tab === 'findings' && memBackBtn && strings(memBackBtn.props.children).join('') === '← 返回发现',
+    'R-18 jump merges target open state and shows return button', JSON.stringify([mem.stateVals[5], mem.stateVals[20]]))
+  const memRefresh = walk(memPathTree).find(n => n.tag === 'button' && n.props?.className === 'ks-refresh-btn')
+  memRefresh.props.onClick()
+  assert(mem.stateVals[20] && mem.stateVals[20].tab === 'findings', 'R-18 refresh keeps returnTo', JSON.stringify(mem.stateVals[20]))
+  walk(mem.render()).find(n => n.tag === 'button' && n.props?.className === 'ks-back-btn').props.onClick()
+  const memAfterReturn = strings(mem.render())
+  assert(mem.stateVals[0] === 'findings' && mem.stateVals[20] === null && mem.stateVals[21] === '' && memAfterReturn.includes('漏洞名称'),
+    'R-18 return button goes back and restores findings state', JSON.stringify([mem.stateVals[0], mem.stateVals[20], mem.stateVals[5]]))
+  tabBtnByLabel(mem, '资产').props.onClick()
+  mem.stateVals[19] = { ...(mem.stateVals[19] || {}), findings: { ...((mem.stateVals[19] || {}).findings || {}), page: 99, open: {}, picked: {}, levelOpen: {}, batchLevel: '', expandedAssets: {}, resultView: 'list', needsPage: 0 } }
+  tabBtnByLabel(mem, '发现').props.onClick()
+  assert(mem.stateVals[0] === 'findings' && mem.stateVals[4] === 0, 'R-18 restore clamps an out-of-range page to the last page', JSON.stringify(mem.stateVals[4]))
+
+  // finding -> asset jump (top-level and child asset)
+  const faState = {
+    engagement_id: 'eng-fa', session_id: 's1',
+    paths: [{ id: 'P-001', title: '路径甲', status: 'active' }],
+    confirmed: [{ id: 'CF-001', path: 'P-001', evidence: 'findings/F-001.md', fact: '事实甲' }],
+    findings: [{ id: 'F-001', file: '.kaleidosec/findings/F-001.md' }],
+    targets: ['www.example.test', '10.0.0.1', '10.0.0.1:8002'], rejected: [], pending: [],
+  }
+  const fa = boot(faState, FINDING_HEAD)
+  await new Promise(r => setTimeout(r, 80))
+  fa.stateVals[5] = { 0: true }
+  const faTree = fa.render()
+  const assetLinkBtn = walk(faTree).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === 'www.example.test')
+  assert(assetLinkBtn, 'R-18 finding detail 关联资产 is clickable')
+  assetLinkBtn.props.onClick()
+  const faAssTree = fa.render()
+  const faFocusCard = walk(faAssTree).find(n => String(n.props?.className || '').includes('ks-card-assets') && String(n.props?.className || '').includes('ks-asset-focus'))
+  assert(fa.stateVals[0] === 'assets' && fa.stateVals[5][0] === true && fa.stateVals[22] === 'www.example.test' && faFocusCard &&
+    strings(faAssTree).includes('资产类型') && fa.stateVals[20] && fa.stateVals[20].tab === 'findings',
+    'R-18 finding 关联资产 jumps to assets and opens/highlights the asset', JSON.stringify([fa.stateVals[0], fa.stateVals[5], fa.stateVals[22]]))
+  const CHILD_HEAD = '- verification: 已触发未利用\n- asset: http://10.0.0.1:8002/admin\n- path: P-001\n- facts: CF-001\n\n# F-001 子资产发现\n\n## 影响\n- 评级：中'
+  const fc2 = boot(faState, CHILD_HEAD)
+  await new Promise(r => setTimeout(r, 80))
+  fc2.stateVals[5] = { 0: true }
+  fc2.render()
+  walk(fc2.render()).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === '10.0.0.1:8002').props.onClick()
+  const fc2Tree = fc2.render()
+  assert(fc2.stateVals[0] === 'assets' && fc2.stateVals[14]['10.0.0.1'] === true && fc2.stateVals[5]['sub:10.0.0.1:8002'] === true && fc2.stateVals[22] === '10.0.0.1:8002' &&
+    walk(fc2Tree).some(n => String(n.props?.className || '').includes('ks-card-sub') && String(n.props?.className || '').includes('ks-asset-focus')),
+    'R-18 finding 关联资产 to a child asset expands its parent and opens the child', JSON.stringify([fc2.stateVals[5], fc2.stateVals[14], fc2.stateVals[22]]))
+
+  // asset -> finding jump with page locating and highlight
+  const afFindings = Array.from({ length: 25 }, (_, i) => ({ id: 'F-' + String(i + 1).padStart(3, '0'), file: '.kaleidosec/findings/F-' + String(i + 1).padStart(3, '0') + '.md', title: '发现' + String(i + 1), severity: '低危' }))
+  const afState = { engagement_id: 'eng-af', session_id: 's1', paths: [{ id: 'P-001', title: '路径一', status: 'active' }], confirmed: [], findings: afFindings, targets: ['www.example.test'], rejected: [], pending: [] }
+  const af = boot(afState, FINDING_HEAD, true, {
+    read: async (sid, path) => /\/findings\/F-\d+\.md$/.test(path) ? { ok: true, value: { text: '- verification: 已触发未利用\n- asset: https://www.example.test/api/x\n- path: P-001\n- facts: CF-001\n', lines: 4, eof: true } } : null,
+  })
+  await new Promise(r => setTimeout(r, 120))
+  af.stateVals[0] = 'assets'; af.stateVals[5] = { 0: true }
+  const afTree = af.render()
+  const findLink = walk(afTree).find(n => n.tag === 'button' && n.props?.className === 'ks-link-item' && strings(n.props.children).join('') === '发现21')
+  assert(findLink, 'R-18 asset detail 关联发现 is clickable')
+  const prevDoc = globalThis.document
+  const scrolled = []
+  globalThis.document = { querySelector: sel => ({ scrollIntoView: opts => scrolled.push([sel, opts && opts.block]) }) }
+  findLink.props.onClick()
+  const afBackTree = af.render()
+  const afCards = walk(afBackTree).filter(n => String(n.props?.className || '').split(' ').includes('ks-card-findings'))
+  const afFocus = afCards.filter(n => String(n.props?.className || '').includes('ks-finding-focus'))
+  assert(af.stateVals[0] === 'findings' && af.stateVals[4] === 1 && af.stateVals[5][0] === true && af.stateVals[21] === 'findings/F-021.md' &&
+    afCards.length === 5 && afFocus.length === 1 && strings(afFocus[0].props.children).includes('发现21') &&
+    af.stateVals[20] && af.stateVals[20].tab === 'assets',
+    'R-18 asset 关联发现 jumps to the finding page, opens and highlights it', JSON.stringify([af.stateVals[0], af.stateVals[4], af.stateVals[5], af.stateVals[21], afCards.length, afFocus.length]))
+  await new Promise(r => setTimeout(r, 140))
+  assert(scrolled.some(x => x[0] === '.ks-finding-focus' && x[1] === 'center'),
+    'R-18 asset→finding jump scrolls the focused finding into view', JSON.stringify(scrolled))
+  if (prevDoc === undefined) delete globalThis.document
+  else globalThis.document = prevDoc
+
+  // parked unification + overview chip
+  const pzState = { engagement_id: 'eng-pz', session_id: 's1', paths: [
+    { id: 'P-1', title: '甲', status: 'parked' }, { id: 'P-2', title: '乙', status: 'paused' }, { id: 'P-3', title: '丙', status: '挂起' }, { id: 'P-4', title: '丁', status: 'active' }],
+    confirmed: [], findings: [], targets: [], rejected: [], pending: [] }
+  const pz = boot(pzState)
+  await new Promise(r => setTimeout(r, 60))
+  const pzData = pz.stateVals[10]
+  const pzTexts = strings(pz.render())
+  assert(overviewOf(pzData).parked === 3 && pathNodes(pzData).filter(n => n.parked).length === 3 && pzTexts.includes('待处理 3') &&
+    !pzTexts.some(t => typeof t === 'string' && t.includes('挂起 3')),
+    'R-18 parked/paused/挂起 count unified across overview, paths and 待处理', JSON.stringify([overviewOf(pzData).parked, pathNodes(pzData).filter(n => n.parked).length]))
+  const pzNeedsTab = walk(pz.render()).find(n => n.tag === 'button' && String(n.props?.className || '').includes('ks-subtab') && strings(n.props.children).join('') === '待处理 3')
+  pzNeedsTab.props.onClick()
+  assert(pz.stateVals[23] === 'needs' && strings(pz.render()).includes('共 3 条') && strings(pz.render()).some(t => typeof t === 'string' && t.includes('重开条件：')),
+    'R-18 待处理 sub-tab opens from sub-tab button', JSON.stringify([pz.stateVals[23], strings(pz.render()).filter(t => String(t).includes('共 '))]))
+  pz.stateVals[0] = 'path'; pz.stateVals[9] = 'parked'
+  const pzPathItems = walk(pz.render()).filter(n => String(n.props?.className || '').split(' ').includes('ks-timeline-item'))
+  assert(pzPathItems.length === 3, 'R-18 path tab parked filter matches the unified parked set', JSON.stringify(pzPathItems.length))
+
+  const emptyFilterBoot = boot({ ...realState, findings: [{ id: 'F-001', title: 'x', file: '.kaleidosec/findings/F-001.md' }] }, FINDING_HEAD)
+  await new Promise(r => setTimeout(r, 60))
+  emptyFilterBoot.stateVals[0] = 'findings'; emptyFilterBoot.stateVals[8] = 'zzz'
+  const efTexts = strings(emptyFilterBoot.render())
+  assert(efTexts.includes('当前筛选条件下无结果') && efTexts.includes('请调整筛选或搜索关键词') &&
+    !efTexts.some(t => typeof t === 'string' && t.includes('请调整筛选或搜索关键词。')),
+    'R-18 filtered-empty hint has no trailing punctuation', JSON.stringify(efTexts.slice(-6)))
 
   if (failed > 0) { console.log(`\n${failed} FAILED`); process.exitCode = 1 }
   else console.log('\nALL VIEW TESTS PASSED')

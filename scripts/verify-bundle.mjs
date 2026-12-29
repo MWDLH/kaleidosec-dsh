@@ -232,7 +232,7 @@ check('view entry uses standard props + effect loader (not entry inject)', (() =
   return !src.includes('inject:sessionId=>') &&
     src.includes("name:'conversation.view',id:'kaleidosec'") &&
     src.includes('Entry inject itself is supported in this slot') &&
-    src.includes("'This view belongs to the Kaleidosec preset.'") &&
+    src.includes("'This view belongs to the Kaleidosec preset'") &&
     src.includes('async function loadViewData(ctx,sessionId,relBase)')
 })(), 'standard props + effect loader by design; no bare entry inject')
 check('view data comes from a read-only remote loader', (() => {
@@ -256,7 +256,7 @@ check('view loader is preset-gated and effect-scoped', (() => {
     src.includes('loadViewData(ctx,sessionId,rel)') &&
     src.includes('},[sessionId,isPreset,refreshTick]);') &&
     src.includes('once-per-file-at-view-open: no polling') &&
-    src.includes("'Kaleidosec view is loading.'")
+    src.includes("'Kaleidosec view is loading'")
 })(), 'no remote read for non-preset sessions, effect-driven, explicit loading state')
 check('report format is definition-only', (() => {
   const fmt = JSON.parse(read('lib/report-format.json'))
@@ -316,7 +316,7 @@ check('assets tab paginates independently of findings level pre-screen', (() => 
   const cl = read('lib/client.js')
   const t = read('scripts/test-views.mjs')
   return cl.includes("const effectiveLevel=tab==='findings'?level:''") &&
-    cl.includes('prefilter(list,effectiveLevel,selected,page,query,pageSize)') &&
+    cl.includes('prefilter(list,effectiveLevel,selected,safePage,query,pageSize)') &&
     !cl.includes("typeof list[0]?.verification==='string'?list:[]") &&
     t.includes('D assets tab renders its rows') &&
     t.includes('D assets tab ignores stale findings level')
@@ -385,7 +385,7 @@ check('B-1 render markup is ks- scoped, card head/flags rows, two empty states',
   return src.includes("className:'ks-view'") &&
     src.includes("className:'ks-tabs'") &&
     src.includes("className:'ks-tab'+(v.id===tab?' ks-tab-active':'')") &&
-    src.includes("setTab(v.id);setPage(0);setOpen({})") &&
+    src.includes("onClick:()=>switchTab(v.id)") &&
     src.includes("className:'ks-filter-row'") &&
     src.includes("className:'ks-note'") &&
     src.includes("className:'ks-list'") &&
@@ -453,12 +453,12 @@ check('B-3/B-4 path folding, search, asset types, severity colors and finding de
     src.includes("const tone=sevTone(selected[r.id]||r.severity||'')") &&
     src.includes("className:'ks-basic'") &&
     src.includes('function renderMarkdown(text){') &&
-    src.includes('function renderFindingDetail(r,copiedReq,setCopiedReq,reproTab,setReproTab){') &&
-    src.includes('function renderAssetDetail(r){') &&
+    src.includes('function renderFindingDetail(r,copiedReq,setCopiedReq,reproTab,setReproTab,jumpToPath,jumpToAsset,resolveAsset){') &&
+    src.includes('function renderAssetDetail(r,jumpToPath,jumpToFinding){') &&
     src.includes('function renderPathDetail(r){') &&
     src.includes('sectionAlias(hm[2].trim())') &&
     src.includes("h('pre',{key:key++,className:'ks-code'") &&
-    src.includes("viewMeta.paginate.includes(tab)&&paged.total>0?h('div',{className:'ks-pager'") &&
+    src.includes("viewMeta.paginate.includes(tab)&&paged.total>0&&!(tab==='findings'&&resultView==='needs')?h('div',{className:'ks-pager'") &&
     src.includes("className:'ks-page-size'") &&
     src.includes("(viewMeta.pageSizes||[10,20,50,100])") &&
     t.includes('B-3 asset type classification is deterministic') &&
@@ -487,8 +487,8 @@ check('B-4 UX: full-width column with side gutters, low-sat palette, legend, fix
     src.includes('修复建议（不执行）') &&
     cl.includes('function factListOf(state, factsStr) {') &&
     cl.includes('function pathTitleOf(state, id) {') &&
-    src.includes('pathTitle: pathTitleOf(data.state, pathId)') &&
-    src.includes('factItems: factListOf(data.state, factsRaw)') &&
+    src.includes('pathTitle: pathTitleFor(pathId)') &&
+    src.includes('factItems: factListFor(factsRaw)') &&
     cl.includes('truncatedFindings') && cl.includes('truncated,') &&
     src.includes('if(!head.eof) truncated.push') &&
     cl.includes('pathTitles: pathIds.map') && cl.includes('facts: cf.map') &&
@@ -527,7 +527,7 @@ check('B-6 segmented tabs, count chips and page-size pager', (() => {
     src.includes("value:viewMeta.placeholder,label:viewMeta.placeholder") &&
     src.includes("className:'ks-pager-total',children:'共 '+paged.total+' 条'") &&
     src.includes("className:'ks-pager-size'") &&
-    src.includes("onChange:ev=>{setPageSize(Number(ev.target.value));setPage(0);clearPicked()}") &&
+    src.includes("onChange:ev=>{setPageSize(Number(ev.target.value));setPage(0);clearPicked();setPathFocus('')}") &&
     cl.includes('export function prefilter(rows, level, selected, page, query, pageSize)') &&
     cl.includes('const size = pageSize || PAGE_SIZE') &&
     cl.includes('pageSizes: [10, 20, 50, 100]') &&
@@ -560,10 +560,10 @@ check('R-1 real-run fixes: ratings from prose/report, parked split, compact asse
     cl.includes('重激活条件') &&
     src.includes("await readText('report.md',{limit:240})") &&
     src.includes("const repSev = data.reportSeverities && data.reportSeverities[fid]") &&
-    src.includes('function linkList(items,render){') &&
+    src.includes('function linkList(items,render,onPick){') &&
     src.includes("className:'ks-link-list'") &&
     src.includes('.ks-link-list{margin:0;padding:0;') &&
-    src.includes("h('div',{key:i,className:'ks-link-item',title:String(t),children:String(t)})") &&
+    src.includes("fn?h('button',{key:i,type:'button',className:'ks-link-item',title:t,onClick:fn,children:t}):h('div',{key:i,className:'ks-link-item',title:t,children:t})") &&
     !src.includes("h('ul',{className:'ks-link-list'") &&
     src.includes("if(s==='已触发未利用') return '已用可重放请求复现漏洞存在，尚未进一步验证影响'") &&
     t.includes('R-1 rating words normalize to four levels') &&
@@ -647,7 +647,7 @@ check('R-7 real-run fixes: session snapshots, parent/child assets, original asse
   return cl.includes('export function originalAssetOf(asset, state)') &&
     cl.includes('export function vulnPathOf(asset, original)') &&
     cl.includes('export function formatRecorded(v)') &&
-    src.includes("label:'关联资产',value:r.assetOriginal||r.asset||'—'") &&
+    src.includes("label:'关联资产',value:assetResolved?linkList([assetResolved],a=>a,a=>()=>jumpToAsset(a)):(assetVal||'—')") &&
     src.includes("label:'漏洞地址',value:r.asset?h('span',{title:r.vulnPath||'',children:r.asset}):'—'") &&
     src.includes("value:r.recorded?formatRecorded(r.recorded):'—'") &&
     !src.includes("label:'所属路径'") &&
@@ -670,10 +670,14 @@ check('R-8b asset folding tree + 漏洞地址', (() => {
     src.includes("children:'子项 '+o.kids") &&
     src.includes("const expanded=!!expandedAssets[r.value]||!!assetQuery.trim();") &&
     src.includes("className:'ks-asset-children'") &&
-    src.includes("setExpandedAssets({})") &&
+    src.includes("setExpandedAssets(mem.expandedAssets||{})") &&
     src.includes("label:'漏洞地址',value:r.asset?h('span',{title:r.vulnPath||'',children:r.asset}):'—'") &&
-    src.includes('.ks-col-head-assets{grid-template-columns:16px 18px minmax(0,1fr) 76px}') &&
-    src.includes('.ks-card-assets .ks-card-head{display:grid;grid-template-columns:16px 18px minmax(0,1fr) 76px;align-items:center;gap:10px;min-height:46px;padding:6px 10px}') &&
+    src.includes('.ks-col-head-assets{grid-template-columns:18px minmax(0,1fr) 76px 16px}') &&
+    src.includes('.ks-col-head-assets>span:nth-child(3){display:flex;justify-content:center;text-align:center}') &&
+    src.includes('.ks-view>.ks-col-head.ks-col-head-assets{padding-left:10px;padding-right:10px}') &&
+    src.includes('.ks-card-sub .ks-card-head{padding-left:36px}') &&
+    src.includes('.ks-card-sub .ks-card-main{padding-left:2px}') &&
+    src.includes('.ks-card-assets .ks-card-head{display:grid;grid-template-columns:18px minmax(0,1fr) 76px 16px;align-items:center;gap:10px;min-height:46px;padding:6px 10px}') &&
     src.includes('.ks-asset-children{display:flex;flex-direction:column;gap:8px;min-width:0}') &&
     src.includes(".ks-card-sub:before{content:'';position:absolute;left:21px;top:-8px;height:31px;width:14px;border-left:1px solid var(--ks-panel-line,#cfd6dd);border-bottom:1px solid var(--ks-panel-line,#cfd6dd);border-bottom-left-radius:6px;pointer-events:none}") &&
     src.includes('.ks-card-sub:not(:last-child):after{') &&
@@ -694,15 +698,16 @@ check('R-11b task bar simplified (A): own-task label + refresh only, no dropdown
     src.includes('loadViewData(ctx,sessionId,rel)') &&
     src.includes('},[sessionId,isPreset,refreshTick]);') &&
     src.includes('const [refreshTick,setRefreshTick]=React.useState(0);') &&
-    src.includes("className:'ks-taskbar'") &&
-    src.includes("className:'ks-task-label'") &&
     src.includes("className:'ks-refresh-btn'") &&
+    src.includes("GUIDES[tab]||''}),refreshBtn]") &&
     src.includes('setRefreshTick(t=>t+1)') &&
     src.includes("'本会话任务：'") &&
     src.includes('本会话还没有任务记录') &&
     src.includes('目录名与内容不符') &&
-    src.includes('本会话任务：暂无任务') &&
-    src.includes('本会话任务：状态不可读') &&
+    src.includes('本会话任务') &&
+    !src.includes("className:'ks-taskbar'") &&
+    !src.includes('本会话任务：暂无任务') &&
+    !src.includes('本会话任务：状态不可读') &&
     !src.includes('listTasks') &&
     !src.includes('taskBaseOf') &&
     !src.includes('ks-task-select') &&
@@ -718,7 +723,7 @@ check('R-11b task bar simplified (A): own-task label + refresh only, no dropdown
     wc.readStrategy.includes('one read per file') &&
     !wc.readStrategy.includes('capped at 30 tasks') &&
     wc.knownLimits.some(s => s.includes('R-11b withdrew the R-9a legacy view')) &&
-    t.includes('R-11b task bar is own-task label + refresh only; no select and no localStorage') &&
+    t.includes('R-11b task bar removed: guide-row refresh only, no select and no localStorage') &&
     t.includes('R-11b own state session_id mismatch is labelled') &&
     t.includes('R-11 new session without own task shows empty state and does not read legacy root/engagements') &&
     t.includes('R-11 refresh loads the own task once it exists') &&
@@ -942,16 +947,16 @@ check('R-13b Floor lead record + login-endpoint f condition + re-ask dedup + hon
 check('R-14 asset tree/detail layout: compact leaf row, 14px SVG chevron, aligned link list', (() => {
   const src = read('lib/client.js')
   const t = read('scripts/test-views.mjs')
-  return src.includes('.ks-card-assets.ks-asset-leaf .ks-card-head{display:grid;grid-template-columns:18px minmax(0,1fr) 76px;') &&
+  return src.includes('.ks-card-assets.ks-asset-leaf .ks-card-head{display:grid;grid-template-columns:18px minmax(0,1fr) 76px 16px;') &&
     src.includes("' ks-asset-leaf'") &&
     src.includes('.ks-asset-chevron{display:block;width:14px;height:14px}') &&
     src.includes("className:'ks-asset-chevron'") &&
     src.includes('width:14,height:14') &&
     src.includes('.ks-link-list{margin:0;padding:0;') &&
-    src.includes("h('div',{key:i,className:'ks-link-item',title:String(t),children:String(t)})") &&
+    src.includes("fn?h('button',{key:i,type:'button',className:'ks-link-item',title:t,onClick:fn,children:t}):h('div',{key:i,className:'ks-link-item',title:t,children:t})") &&
     !src.includes("h('ul',{className:'ks-link-list'") &&
     src.includes('.ks-link-item{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary,#57606a);white-space:normal;overflow-wrap:anywhere}') &&
-    src.includes('.ks-col-head-assets{grid-template-columns:16px 18px minmax(0,1fr) 76px}') &&
+    src.includes('.ks-col-head-assets{grid-template-columns:18px minmax(0,1fr) 76px 16px}') &&
     t.includes('R-14 asset leaf row drops the empty chevron column') &&
     t.includes('R-14 parent asset keeps hierarchy and a 14px SVG chevron') &&
     t.includes('R-14 expanded parent still nests child asset under rail container') &&
@@ -1014,6 +1019,128 @@ check('R-15 asset copy, report.md remediation fallback, empty-state copy', (() =
     t.includes('R-15 finding detail falls back to report.md remediation and never shows the internal placeholder') &&
     t.includes('R-15 findings empty-state hint drops the trailing period')
 })(), 'R-15: asset card has a copy button (clipboard + 已复制 state); finding detail fills missing 修复建议 from report.md remediation section (single-line or multiline) and omits the internal placeholder; findings empty-state hint drops trailing period and stays centered')
+check('R-16 results-first landing, traceability drill-down, scale guards and notices', (() => {
+  const src = read('lib/client.js')
+  const cl = read('src/client-entry.js')
+  const t = read('scripts/test-views.mjs')
+  return cl.includes('export function assetList(data)') &&
+    cl.includes('export function assetDetailOf(value, data, rows)') &&
+    cl.includes('export function overviewOf(data)') &&
+    cl.includes("paginate: ['path', 'assets', 'findings']") &&
+    cl.includes('const byPath = new Map()') &&
+    src.includes("const [tab,setTab]=React.useState('findings');") &&
+    src.includes("const [pathFocus,setPathFocus]=React.useState('');") &&
+    src.includes("const VIEWS=[{id:'findings',order:20,label:'发现'}") &&
+    !src.includes("className:'ks-overview'") &&
+    !src.includes('.ks-overview{') &&
+    src.includes("className:'ks-subtabs'") &&
+    src.includes("className:'ks-subtab'") &&
+    src.includes("' ks-path-focus'") &&
+    src.includes("className:'ks-notice'") &&
+    src.includes('state.json 未完整读取') &&
+    src.includes('仅显示前 ') &&
+    src.includes("'另有 '") &&
+    src.includes(' 条已确认事实未在此展开') &&
+    src.includes("label:'关联路径',value:r.path?linkList(") &&
+    src.includes('data.stateIncomplete=true') &&
+    src.includes('data.headersTruncated=') &&
+    src.includes('data.assetsTruncated=true') &&
+    src.includes('const allFindings=findingsOf(state);') &&
+    src.includes('.ks-path-focus') &&
+    src.includes('button.ks-link-item{') &&
+    src.includes('.ks-notice{') &&
+    src.includes('.ks-empty-title,.ks-empty-hint{display:block;width:100%;text-align:center}') &&
+    src.includes('.ks-detail.ks-detail-solo{padding:12px}') &&
+    src.includes('.ks-detail-solo>.ks-basic{margin:0}') &&
+    src.includes("className:'ks-detail ks-detail-solo'") &&
+    !src.includes('请调整筛选或搜索关键词。') &&
+    !src.includes('请调整搜索或类型筛选。') &&
+    !src.includes('请调整状态筛选。') &&
+    !src.includes('资产来自 state.json 的 targets / scope.hosts 与 finding 头部的 asset。') &&
+    src.includes("'请调整筛选或搜索关键词'") &&
+    src.includes("'请调整状态筛选'") &&
+    src.includes('.ks-subtabs{') &&
+    src.includes('ks-card-needs') &&
+    src.includes('ks-needs-row') &&
+    !src.includes('需要你处理：挂起 ') &&
+    !src.includes("className:'ks-needs'") &&
+    t.includes('R-16 default landing is findings') &&
+    t.includes('R-16 overview strip removed') &&
+    t.includes('R-16 needs-you block replaced by findings/待处理 sub-tabs') &&
+    t.includes('R-16 path tab paginates and jumping locates the target page')
+})(), 'R-16: findings-first default + fact-only overview + findings/待处理 sub-tabs + path pagination + traceability jump/focus + facts cap + bounded header reads and state eof notice')
+check('R-18 tab memory, return button, cross jumps and 待处理 sub-tab pagination', (() => {
+  const src = read('lib/client.js')
+  const cl = read('src/client-entry.js')
+  const t = read('scripts/test-views.mjs')
+  return cl.includes('export function isParkedStatus(value)') &&
+    cl.includes("return /^(parked|paused|挂起)$/.test(String(value == null ? '' : value).trim().toLowerCase())") &&
+    src.includes("const [tabMemory,setTabMemory]=React.useState({});") &&
+    src.includes("const [returnTo,setReturnTo]=React.useState(null);") &&
+    src.includes("const [findingFocus,setFindingFocus]=React.useState('');") &&
+    src.includes("const [assetFocus,setAssetFocus]=React.useState('');") &&
+    src.includes("const [resultView,setResultView]=React.useState('list');") &&
+    src.includes("const [needsPage,setNeedsPage]=React.useState(0);") &&
+    src.includes('className:\'ks-back-btn\'') &&
+    src.includes("' ks-finding-focus'") &&
+    src.includes("' ks-asset-focus'") &&
+    src.includes('className:\'ks-subtab\'') &&
+    !src.includes('ks-overview') &&
+    src.includes('.ks-back-btn{') &&
+    src.includes('.ks-card-findings.ks-finding-focus,.ks-card-assets.ks-asset-focus{') &&
+    src.includes("setOpen(mem.open||{})") &&
+    src.includes("open:{...(base.open||{}),[id]:true}") &&
+    src.includes("open:{...(base.open||{}),[key]:true}") &&
+    src.includes('const key=idx%pageSize;') &&
+    src.includes("const [needsFilter,setNeedsFilter]=React.useState('');") &&
+    src.includes("const [needsQuery,setNeedsQuery]=React.useState('');") &&
+    src.includes("placeholder:'搜索待处理（标题 / 说明）'") &&
+    src.includes('const needsChips=[') &&
+    !src.includes("className:'ks-taskbar'") &&
+    src.includes("GUIDES[tab]||''}),refreshBtn]") &&
+    src.includes("next==='findings'") &&
+    t.includes('R-18 tab memory restores findings 待处理 sub-tab and its page') &&
+    t.includes('R-18 switching back restores the findings detail state') &&
+    t.includes('R-18 jump merges target open state and shows return button') &&
+    t.includes('R-18 return button goes back and restores findings state') &&
+    t.includes('R-18 restore clamps an out-of-range page to the last page') &&
+    t.includes('R-18 finding 关联资产 jumps to assets and opens/highlights the asset') &&
+    t.includes('R-18 finding 关联资产 to a child asset expands its parent and opens the child') &&
+    t.includes('R-18 asset 关联发现 jumps to the finding page, opens and highlights it') &&
+    t.includes('R-18 parked/paused/挂起 count unified across overview, paths and 待处理') &&
+    t.includes('R-18 待处理 sub-tab has its own filter row') &&
+    t.includes('R-18 待处理 parked chip filters the list') &&
+    t.includes('R-18 待处理 search filters the list') &&
+    t.includes('R-18 refresh button lives on the guide row and no task bar is rendered') &&
+    t.includes('R-18 filtered-empty hint has no trailing punctuation') &&
+    t.includes('R-18 asset→finding jump scrolls the focused finding into view') &&
+    src.includes('const scrollToSel=(sel)=>{') &&
+    src.includes("el.scrollIntoView({block:'center',behavior:'smooth'})") &&
+    src.includes("scrollToSel('.ks-finding-focus')") &&
+    src.includes("scrollToSel('.ks-asset-focus')") &&
+    src.includes("scrollToSel('.ks-path-focus')") &&
+    src.includes('.ks-timeline-item.ks-path-focus .ks-timeline-body{background:var(--ks-act-bg,#e7eff7);box-shadow:inset 0 0 0 1px var(--ks-act-bd,#b9cfe4);border-radius:10px;padding:8px 12px 8px 10px}') &&
+    src.includes('.ks-basic{margin:2px 0 10px;padding:12px 14px;') &&
+    src.includes('[h(\'span\',{className:\'ks-card-icon\',children:icon(\'assets\',15)}),titleCell,h(\'span\',{className:\'ks-type-badge\',children:a.type||\'其他\'}),toggle]') &&
+    t.includes('R-16 待处理 page is isolated from findings page') &&
+    t.includes('R-18 refresh keeps returnTo')
+})(), 'R-18: per-tab memory with page clamp + merged jump state + return button; finding<->asset cross jumps with focus; 待处理 sub-tab paginated, filtered and page-isolated; parked/paused/挂起 unified; guide-row refresh, no task bar')
+check('R-17 subagent report and one batched ask per wave (addendum semantic locks)', (() => {
+  const add = read('lib/persona-addendum.md')
+  return add.includes('Only the main session calls `ask_user_question`') &&
+    add.includes('ask ONCE for the whole wave across endpoints and assets') &&
+    add.includes("section 0's five per-event approval classes are still asked one by one") &&
+    add.includes('After a g question has been answered, g does not fire again for the same stall state') &&
+    add.includes('main session only — delegated subagents report to the parent instead') &&
+    add.includes('do not rely on a separate `detail` field') &&
+    !add.includes('DELEGATED_CALLER') &&
+    !/\{\{|\}\}/.test(add)
+})(), 'R-17: subagent never asks (reports to parent); main session asks once per wave across endpoints/assets; section 0 approvals stay one-by-one; g re-arm needs new state; detail field not relied on')
+check('package version and dsh engines declaration', (() => {
+  const pkg = JSON.parse(read('package.json'))
+  return pkg.version === '0.2.3' && pkg.engines && pkg.engines.dsh === '^0.2.2-rc.5' &&
+    pkg.dsh?.bundle?.patch === './cordis.patch.yml'
+})(), '0.2.3; engines.dsh ^0.2.2-rc.5 (only the tested baseline; 0.3.x/0.4.x are rejected until adapted)')
 check('zero-write scope for this version',
   !/(writeFile|appendFile|mkdirSync|createWriteStream)/.test(read('lib/client.js')) &&
   !/task_|global-(assets|findings)/.test(read('lib/client.js')) &&

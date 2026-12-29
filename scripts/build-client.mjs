@@ -49,7 +49,7 @@ const KALEIDOSEC_CSS = `
 .ks-empty-hint{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b949e);margin-top:3px}
 /* B-2: reasoning path as a connected vertical timeline (not detached pills) */
 .ks-timeline{display:flex;flex-direction:column;min-width:0;padding-left:2px}
-.ks-timeline-item{position:relative;display:flex;gap:10px;padding:0 0 2px 0}
+.ks-timeline-item{position:relative;display:flex;gap:10px;padding:0}
 .ks-timeline-rail{position:relative;flex:none;width:22px;display:flex;flex-direction:column;align-items:center}
 .ks-timeline-rail:after{content:'';flex:1;width:1px;min-height:12px;background:var(--dsw-alias-border-l2,#e5e7eb)}
 .ks-timeline-item:last-child .ks-timeline-rail:after{display:none}
@@ -58,7 +58,7 @@ const KALEIDOSEC_CSS = `
 .ks-timeline-node[data-tone='error']{background:var(--dsw-alias-state-error-primary,#cf222e)}
 .ks-timeline-node[data-tone='warn']{background:var(--dsw-alias-state-warn-primary,#9a6700)}
 .ks-timeline-node[data-tone='active']{background:#0969da}
-.ks-timeline-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding-bottom:10px}
+.ks-timeline-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding-bottom:12px}
 .ks-timeline-title{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-primary,#1f2328);font:inherit;font-size:12.5px;font-weight:600;line-height:1.5;padding:0;cursor:pointer}
 .ks-timeline-heading{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ks-chevron{flex:none;width:12px;text-align:center;font-size:10px;color:var(--dsw-alias-label-tertiary,#8b949e)}
@@ -131,8 +131,10 @@ const KALEIDOSEC_CSS = `
 .ks-batch-select{font:inherit;font-size:12.5px;height:28px;padding:2px 8px;border:0.5px solid var(--dsw-alias-border-l2,#e5e7eb);border-radius:8px;background:var(--dsw-alias-settings-card-fill,#ffffff);color:inherit}
 .ks-batch-btn{font-size:12.5px;height:28px;padding:0 10px;border-radius:8px}
 .ks-detail{margin-top:8px;padding:12px 14px;border-radius:10px;font-family:inherit;font-size:12.5px;line-height:1.65;max-height:480px}
+.ks-detail.ks-detail-solo{padding:12px}
+.ks-detail-solo>.ks-basic{margin:0}
 .ks-detail-note{margin-top:8px;font-size:11.5px;color:var(--dsw-alias-label-tertiary,#8b949e)}
-.ks-basic{margin:2px 0 10px;padding:10px 12px;border:0.5px solid var(--dsw-alias-border-l2,#e5e7eb);border-radius:8px;background:var(--dsw-alias-bg-layer-1,#fafbfc);display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 10px;align-items:start;font-size:12.5px;line-height:1.6}
+.ks-basic{margin:2px 0 10px;padding:12px 14px;border:0.5px solid var(--dsw-alias-border-l2,#e5e7eb);border-radius:8px;background:var(--dsw-alias-bg-layer-1,#fafbfc);display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 12px;align-items:start;font-size:12.5px;line-height:1.6}
 .ks-basic-k{color:var(--dsw-alias-label-tertiary,#8b949e);white-space:nowrap}
 .ks-basic-v{min-width:0;color:var(--dsw-alias-label-primary,#1f2328);overflow-wrap:anywhere}
 .ks-detail-body{display:flex;flex-direction:column;gap:4px}
@@ -188,6 +190,8 @@ const KALEIDOSEC_CSS = `
 /* ===== B-7 empty states are centered vertically and horizontally ===== */
 .ks-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:132px;box-sizing:border-box}
 .ks-empty-title,.ks-empty-hint{margin:0;text-align:center}
+.ks-empty-title,.ks-empty-hint{display:block;width:100%;text-align:center}
+.ks-empty>*{max-width:100%;text-align:center;margin-left:auto;margin-right:auto}
 /* ===== B-8 real-run fixes: compact linked-item list in asset detail ===== */
 .ks-link-list{margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:112px;overflow:auto}
 .ks-link-item{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary,#57606a);white-space:normal;overflow-wrap:anywhere}
@@ -215,11 +219,12 @@ const KALEIDOSEC_CSS = `
 /* ===== R-7 asset parent/child groups ===== */
 .ks-asset-group{display:flex;flex-direction:column;gap:8px;min-width:0}
 /* ===== B-12 asset parent/child folding tree: chevron column, rail + elbow, same grid ===== */
-.ks-col-head-assets{grid-template-columns:16px 18px minmax(0,1fr) 76px}
-.ks-col-head-assets>span:nth-child(3){text-align:left}
-.ks-col-head-assets>span:nth-child(4){text-align:center}
-.ks-card-assets .ks-card-head{display:grid;grid-template-columns:16px 18px minmax(0,1fr) 76px;align-items:center;gap:10px;min-height:46px;padding:6px 10px}
-.ks-card-assets.ks-asset-leaf .ks-card-head{display:grid;grid-template-columns:18px minmax(0,1fr) 76px;align-items:center;gap:10px;min-height:46px;padding:6px 10px}
+.ks-col-head-assets{grid-template-columns:18px minmax(0,1fr) 76px 16px}
+.ks-col-head-assets>span:nth-child(2){text-align:left}
+.ks-col-head-assets>span:nth-child(3){display:flex;justify-content:center;text-align:center}
+.ks-view>.ks-col-head.ks-col-head-assets{padding-left:10px;padding-right:10px}
+.ks-card-assets .ks-card-head{display:grid;grid-template-columns:18px minmax(0,1fr) 76px 16px;align-items:center;gap:10px;min-height:46px;padding:6px 10px}
+.ks-card-assets.ks-asset-leaf .ks-card-head{display:grid;grid-template-columns:18px minmax(0,1fr) 76px 16px;align-items:center;gap:10px;min-height:46px;padding:6px 10px}
 .ks-asset-title{display:flex;align-items:center;gap:6px;min-width:0}
 .ks-asset-copy{flex:none;appearance:none;border:0;background:transparent;padding:2px 4px;border-radius:4px;font:inherit;font-size:11px;line-height:1.2;color:var(--dsw-alias-label-tertiary,#8b949e);cursor:pointer;white-space:nowrap}
 .ks-asset-copy:hover{background:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.05));color:var(--dsw-alias-label-primary,#1f2328)}
@@ -229,16 +234,15 @@ const KALEIDOSEC_CSS = `
 .ks-child-count{display:inline-block;margin-left:8px;padding:0 6px;height:18px;line-height:18px;border-radius:9px;font-size:11px;font-weight:500;color:var(--dsw-alias-label-secondary,#57606a);background:var(--ks-unk-bg,#eef0f2);vertical-align:middle}
 .ks-asset-children{display:flex;flex-direction:column;gap:8px;min-width:0}
 .ks-card-sub{margin-left:0;overflow:visible;position:relative}
-.ks-card-sub .ks-card-main{padding-left:14px}
+.ks-card-sub .ks-card-main{padding-left:2px}
+.ks-card-sub .ks-card-head{padding-left:36px}
 .ks-card-sub:before{content:'';position:absolute;left:21px;top:-8px;height:31px;width:14px;border-left:1px solid var(--ks-panel-line,#cfd6dd);border-bottom:1px solid var(--ks-panel-line,#cfd6dd);border-bottom-left-radius:6px;pointer-events:none}
 .ks-card-sub:not(:last-child):after{content:'';position:absolute;left:21px;top:22px;bottom:-8px;width:1px;background:var(--ks-panel-line,#cfd6dd);pointer-events:none}
 .ks-asset-children .ks-card-sub:last-child:before{height:31px}
 /* ===== B-13 / R-11b task bar: session-owned task label + manual refresh (no cross-task switcher) ===== */
-.ks-taskbar{display:flex;align-items:center;gap:8px;margin:12px 16px 0;font-size:12.5px;color:var(--dsw-alias-label-secondary,#57606a);flex-wrap:wrap}
-.ks-taskbar-label{font-weight:600;color:var(--dsw-alias-label-primary,#1f2328)}
-.ks-task-label{font-weight:600;color:var(--dsw-alias-label-primary,#1f2328);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px}
-.ks-refresh-btn{font:inherit;font-size:12px;height:28px;padding:0 10px;border:1px solid var(--ks-panel-line,#e1e5ea);border-radius:8px;background:var(--ks-panel-card,#ffffff);color:var(--dsw-alias-label-secondary,#57606a);cursor:pointer}
+.ks-refresh-btn{font:inherit;font-size:11px;height:22px;padding:0 8px;border:1px solid var(--ks-panel-line,#e1e5ea);border-radius:6px;background:var(--ks-panel-card,#ffffff);color:var(--dsw-alias-label-secondary,#57606a);cursor:pointer;white-space:nowrap}
 .ks-refresh-btn:hover{color:var(--dsw-alias-label-primary,#1f2328)}
+.ks-guide .ks-refresh-btn{margin-left:auto;flex:none;align-self:center}
 /* ===== repro/request block notes (warnings + copy failure) ===== */
 .ks-copy-btn{flex:none;appearance:none;font:inherit;font-size:12px;font-weight:500;line-height:1.4;height:26px;padding:0 10px;border:1px solid var(--ks-act-bd,#b9cfe4);border-radius:7px;background:var(--ks-act-bg,#e7eff7);color:var(--ks-act-fg,#3c678f);cursor:pointer;white-space:nowrap}
 .ks-copy-btn:hover{border-color:var(--ks-act-fg,#3c678f)}
@@ -252,6 +256,27 @@ const KALEIDOSEC_CSS = `
 .ks-repro-pre{margin:6px 10px 10px;padding:8px 10px;border:0;border-radius:8px;background:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.04));font-family:ui-monospace,monospace;font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;color:var(--dsw-alias-label-secondary,#57606a)}
 .ks-repro-notes{padding:0 10px 10px;font-family:var(--dsw-font-family,inherit);font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary,#57606a)}
 .ks-repro-notes .ks-md-p{margin:0 0 4px}
+/* ===== R-16 results-first landing: notices, sub-tabs, path focus, clickable link items ===== */
+.ks-notice{margin:10px 16px 0;padding:8px 12px;border:0.5px solid var(--ks-park-bd,#e3d2a6);border-radius:10px;background:var(--ks-park-bg,#f8f0de);color:var(--ks-park-fg,#7d611d);font-size:12.5px;line-height:1.55}
+.ks-subtabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 16px 0}
+.ks-subtab{appearance:none;display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid var(--ks-panel-line,#e1e5ea);border-radius:999px;background:var(--ks-panel-card,#ffffff);color:var(--dsw-alias-label-secondary,#57606a);font:inherit;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap}
+.ks-subtab-active{background:var(--ks-act-bg,#e7eff7);border-color:var(--ks-act-bd,#b9cfe4);color:var(--ks-act-fg,#3c678f);font-weight:600}
+.ks-card-needs{padding:2px;border-radius:12px}
+.ks-needs-row{display:flex;align-items:center;gap:8px;min-width:0;width:100%;padding:8px 10px;appearance:none;border:0;background:transparent;font:inherit;font-size:12.5px;line-height:1.5;text-align:left;color:var(--dsw-alias-label-secondary,#57606a)}
+button.ks-needs-row{cursor:pointer}
+button.ks-needs-row:hover{color:var(--dsw-alias-label-primary,#1f2328)}
+.ks-needs-badge{flex:none;font-size:11px;line-height:20px;height:20px;padding:0 8px;border-radius:6px;background:var(--ks-park-bg,#f8f0de);color:var(--ks-park-fg,#7d611d);border:1px solid var(--ks-park-bd,#e3d2a6)}
+.ks-needs-badge[data-kind='pending']{background:var(--ks-unk-bg,#eef0f2);color:var(--ks-unk-fg,#5f6b73);border-color:var(--ks-unk-bd,#d4d9de)}
+.ks-needs-title{flex:none;max-width:42%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary,#1f2328)}
+.ks-needs-gate{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ks-backrow{margin:10px 16px 0}
+.ks-back-btn{appearance:none;border:1px solid var(--ks-act-bd,#b9cfe4);border-radius:8px;height:28px;padding:0 10px;background:var(--ks-act-bg,#e7eff7);color:var(--ks-act-fg,#3c678f);font:inherit;font-size:12px;cursor:pointer}
+.ks-back-btn:hover{border-color:var(--ks-act-fg,#3c678f)}
+.ks-card-findings.ks-finding-focus,.ks-card-assets.ks-asset-focus{background:var(--ks-act-bg,#e7eff7);box-shadow:inset 2px 0 0 var(--ks-act-bd,#b9cfe4)}
+.ks-timeline-item.ks-path-focus .ks-timeline-body{background:var(--ks-act-bg,#e7eff7);box-shadow:inset 0 0 0 1px var(--ks-act-bd,#b9cfe4);border-radius:10px;padding:8px 12px 8px 10px}
+.ks-timeline-item.ks-path-focus .ks-timeline-title{padding-top:0}
+button.ks-link-item{appearance:none;border:0;background:transparent;padding:0;font:inherit;font-size:12.5px;line-height:1.55;text-align:left;cursor:pointer;color:var(--dsw-alias-label-secondary,#57606a)}
+button.ks-link-item:hover{color:var(--dsw-alias-label-primary,#1f2328);text-decoration:underline}
 `
 const KALEIDOSEC_CSS_LITERAL = JSON.stringify(KALEIDOSEC_CSS.trim())
 
@@ -274,7 +299,7 @@ function mountKaleidosecStyles(ctx){
     return ()=>{ document.head?.querySelector?.('style[data-plugin="'+id+'"]')?.remove() };
   },'kaleidosec-dsh: styles');
 }
-const VIEWS=[{id:'path',order:20,label:'推理路径'},{id:'assets',order:21,label:'资产'},{id:'findings',order:22,label:'发现'},{id:'report',order:23,label:'报告'}];
+const VIEWS=[{id:'findings',order:20,label:'发现'},{id:'path',order:21,label:'推理路径'},{id:'assets',order:22,label:'资产'},{id:'report',order:23,label:'报告'}];
 // Gate on the main-view session's projected preset. conversation.view is a
 // global slot, so a static registration would show these tabs everywhere.
 function presetOf(ctx){
@@ -310,23 +335,33 @@ async function loadViewData(ctx,sessionId,relBase){
   };
   const stateRes=await readText('state.json');
   if(stateRes===null) return {available:false,reason:'state-unreadable'};
+  const stateIncomplete=stateRes.eof===false;
   const stateText=stateRes.text;
   cache.set(base+'/state.json',stateText);
   const state=parseState(stateText);
   if(!state) return {available:false,reason:'state-invalid'};
-  // Findings named by confirmed[].evidence only; read one header page each.
+  // R-16 bounded header reads: only the first viewMeta.maxFindingHeaders (2000)
+  // finding files get a header page; the rest are not read and the panel shows
+  // an explicit notice. Batches of 16 avoid a long serial remote-read stall;
+  // results are cached by file name, so completion order cannot change output.
+  const allFindings=findingsOf(state);
+  const headerFindings=allFindings.slice(0, viewMeta.maxFindingHeaders);
   const truncated=[];
   const seen=new Set();
-  for(const f of findingsOf(state)){
+  const readHead=async(f)=>{
     const m=/findings\\/(F-\\d+\\.md)/.exec(f);
-    if(!m||seen.has(m[1])) continue;
+    if(!m||seen.has(m[1])) return;
     seen.add(m[1]);
     const head=await readText('findings/'+m[1],{limit:80});
     if(head!==null){
       cache.set(base+'/findings/'+m[1],head.text);
       if(!head.eof) truncated.push('findings/'+m[1]);
     }
+  };
+  for(let i=0;i<headerFindings.length;i+=16){
+    await Promise.all(headerFindings.slice(i,i+16).map(readHead));
   }
+  truncated.sort();
   // Optional report.md: its Findings table is a fallback source for ratings
   // when a finding's own file omits the rating (real runs vary by model).
   let reportSeverities=null;
@@ -338,6 +373,11 @@ async function loadViewData(ctx,sessionId,relBase){
   if(data&&data.available){
     if(truncated.length) data.truncatedFindings=truncated;
     if(reportSeverities) data.reportSeverities=reportSeverities;
+    if(stateIncomplete) data.stateIncomplete=true;
+    if(allFindings.length>headerFindings.length){
+      data.headersTruncated={read:headerFindings.length,total:allFindings.length};
+      data.assetsTruncated=true;
+    }
   }
   return data;
 }
@@ -625,18 +665,20 @@ function apply(ctx){
     }
     return out;
   }
-  function renderFindingDetail(r,copiedReq,setCopiedReq,reproTab,setReproTab){
-    const factsText=(r.factItems&&r.factItems.length)?r.factItems.map(f=>f.fact||'（未记录事实摘要）').join('；'):'—';
+  function renderFindingDetail(r,copiedReq,setCopiedReq,reproTab,setReproTab,jumpToPath,jumpToAsset,resolveAsset){
     const verText=r.verification
       ?(strengthLabel(r.verification)+'：'+strengthHint(r.verification))
       :'—';
+    const assetVal=r.assetOriginal||r.asset||'';
+    const assetResolved=assetVal&&resolveAsset?resolveAsset(assetVal):'';
     const basic=renderBasic([
       {label:'漏洞名称',value:r.title||r.id},
-      {label:'关联资产',value:r.assetOriginal||r.asset||'—'},
+      {label:'关联资产',value:assetResolved?linkList([assetResolved],a=>a,a=>()=>jumpToAsset(a)):(assetVal||'—')},
       {label:'漏洞地址',value:r.asset?h('span',{title:r.vulnPath||'',children:r.asset}):'—'},
       {label:'证据强度',value:verText},
       {label:'当前等级',value:(()=>{const lv=r.shownLevel||r.severity||'';return lv&&sevTone(lv)?h('span',{className:'ks-sev','data-tone':sevTone(lv),title:'初始取自自动评级，可下拉改档（仅界面态，不落盘），非最终等级',children:sevLabel(lv)}):(lv||'待确认')})()},
-      {label:'关联事实',value:factsText},
+      {label:'关联路径',value:r.path?linkList([{id:r.path,title:r.pathTitle||r.path}],p=>p.title||p.id,p=>()=>jumpToPath(p.id)):'—'},
+      {label:'关联事实',value:linkList(r.factItems||[],f=>f.fact||'（未记录事实摘要）',f=>f.path?()=>jumpToPath(f.path):null)},
       {label:'记录时间',value:r.recorded?formatRecorded(r.recorded):'—'},
     ]);
     const packet=extractHttpPacket(r.detail||'');
@@ -680,32 +722,37 @@ function apply(ctx){
       r.truncated?h('div',{className:'ks-detail-note',children:'仅显示前 80 行；完整内容请在工作区查看原始 findings 文件。'}):null,
     ]});
   }
-  function linkList(items,render){
-    const arr=(items||[]).map(render).filter(Boolean);
+  function linkList(items,render,onPick){
+    const arr=(items||[]).map((it,i)=>({it,i})).filter(x=>render(x.it,x.i));
     if(!arr.length) return '—';
-    return h('div',{className:'ks-link-list',children:arr.map((t,i)=>h('div',{key:i,className:'ks-link-item',title:String(t),children:String(t)}))});
+    return h('div',{className:'ks-link-list',children:arr.map(x=>{
+      const it=x.it,i=x.i;
+      const t=String(render(it,i));const fn=onPick?onPick(it,i):null;
+      return fn?h('button',{key:i,type:'button',className:'ks-link-item',title:t,onClick:fn,children:t}):h('div',{key:i,className:'ks-link-item',title:t,children:t});
+    })});
   }
-  function renderAssetDetail(r){
+  function renderAssetDetail(r,jumpToPath,jumpToFinding){
     const findItems=r.findingRows||[];
     const factItems=r.facts||[];
     const pathItems=r.pathTitles||[];
-    return h('div',{className:'ks-detail',children:renderBasic([
+    return h('div',{className:'ks-detail ks-detail-solo',children:renderBasic([
       {label:'资产类型',value:r.type||'其他'},
-      {label:'关联发现',value:linkList(findItems,f=>f.title||f.id)},
+      {label:'关联发现',value:linkList(findItems,f=>f.title||f.id,f=>()=>jumpToFinding(f.id))},
       {label:'关联事实',value:linkList(factItems,f=>f.text||'（未记录事实摘要）')},
-      {label:'关联路径',value:linkList(pathItems,p=>p.title||p.id)},
+      {label:'关联路径',value:linkList(pathItems,p=>p.title||p.id,p=>()=>jumpToPath(p.id))},
     ])});
   }
   function renderPathDetail(r){
-    const facts=(r.facts&&r.facts.length)
-      ?h('ul',{className:'ks-md-ul',children:r.facts.map(f=>h('li',{key:f.id,children:f.fact||'（未记录事实摘要）'}))})
+    const allFacts=r.facts||[];
+    const facts=allFacts.length
+      ?[h('ul',{key:'facts',className:'ks-md-ul',children:allFacts.slice(0,20).map(f=>h('li',{key:f.id,children:f.fact||'（未记录事实摘要）'}))}),allFacts.length>20?h('div',{key:'facts-more',className:'ks-detail-note',children:'另有 '+(allFacts.length-20)+' 条已确认事实未在此展开（完整见 state.json）'}):null]
       :'—';
     const entries=[{label:'处理依据',value:r.why||'—'}];
     if(r.parked) entries.push({label:'重开条件',value:r.reactivate||'—'});
     if(r.homogeneous) entries.push({label:'同构说明',value:'同构面只做一次交叉核验 / 抽样，非穷尽'});
     entries.push({label:'已确认事实',value:facts});
     entries.push({label:'请求记录',value:(r.reqs&&r.reqs.length)?('共 '+r.reqs.length+' 条'):'—'});
-    return h('div',{className:'ks-detail',children:renderBasic(entries)});
+    return h('div',{className:'ks-detail ks-detail-solo',children:renderBasic(entries)});
   }
   function pathLegend(){
     return h('div',{className:'ks-legend',children:[
@@ -720,7 +767,7 @@ function apply(ctx){
     // dsh runtime source 2026-12-17): the earlier blank view was caused by the
     // factory reading undeclared services, not by the renderer dropping it.
     // Standard props + an effect loader keep the data path explicit and safe.
-    const [tab,setTab]=React.useState('path');
+    const [tab,setTab]=React.useState('findings');
     const [level,setLevel]=React.useState('');
     const [selected,setSelected]=React.useState({});
     const [picked,setPicked]=React.useState({});
@@ -738,6 +785,15 @@ function apply(ctx){
     const [refreshTick,setRefreshTick]=React.useState(0);
     const [copiedReq,setCopiedReq]=React.useState({});
     const [reproTab,setReproTab]=React.useState({});
+    const [pathFocus,setPathFocus]=React.useState('');
+    const [tabMemory,setTabMemory]=React.useState({});
+    const [returnTo,setReturnTo]=React.useState(null);
+    const [findingFocus,setFindingFocus]=React.useState('');
+    const [assetFocus,setAssetFocus]=React.useState('');
+    const [resultView,setResultView]=React.useState('list');
+    const [needsPage,setNeedsPage]=React.useState(0);
+    const [needsFilter,setNeedsFilter]=React.useState('');
+    const [needsQuery,setNeedsQuery]=React.useState('');
     const sessionId=props?.sessionId;
     const isPreset=presetOf(ctx)===PRESET_ID;
     React.useEffect(()=>{
@@ -772,29 +828,28 @@ function apply(ctx){
       } else startPoll();
       return ()=>{ alive=false; if(debounce) clearTimeout(debounce); if(pollTimer) clearInterval(pollTimer); try{ if(controller) controller.abort(); }catch(e){} };
     },[sessionId,isPreset,refreshTick]);
-    const taskBar=(label)=>h('div',{className:'ks-taskbar',children:[
-      h('span',{className:'ks-taskbar-label',children:'任务'}),
-      h('span',{className:'ks-task-label',title:'任务目录：.kaleidosec/tasks/'+String(sessionId||''),children:label}),
-      h('button',{type:'button',className:'ks-refresh-btn',title:'重新读取本会话任务（手动刷新，不轮询）',onClick:()=>setRefreshTick(t=>t+1),children:'刷新'}),
-    ]});
-    if(!isPreset) return h('div',{className:'ks-empty',children:'This view belongs to the Kaleidosec preset.'});
-    if(data===undefined) return h('div',{className:'ks-empty',children:'Kaleidosec view is loading.'});
+    const refreshBtn=h('button',{type:'button',className:'ks-refresh-btn',title:'重新读取本会话任务（手动刷新，不轮询）',onClick:()=>{setPathFocus('');setRefreshTick(t=>t+1)},children:'刷新'});
+    if(!isPreset) return h('div',{className:'ks-empty',children:'This view belongs to the Kaleidosec preset'});
+    if(data===undefined) return h('div',{className:'ks-empty',children:'Kaleidosec view is loading'});
     if(!data?.available){
       const reason=data?.reason||'';
       const bad=reason==='state-invalid';
       const title=bad?'本会话任务状态不可读':'本会话还没有任务记录';
-      const hint=bad?'本会话任务目录里的 state.json 不是有效 JSON。':'本会话的结果会写到 .kaleidosec/tasks/'+String(sessionId||'')+'/ ；模型开工后点「刷新」。';
+      const hint=bad?'本会话任务目录里的 state.json 不是有效 JSON':'本会话的结果会写到 .kaleidosec/tasks/'+String(sessionId||'')+'/ ；模型开工后点「刷新」';
       return h('div',{className:'ks-view',children:[
-        taskBar(bad?'本会话任务：状态不可读':'本会话任务：暂无任务'),
-        h('div',{className:'ks-empty',children:[h('div',{className:'ks-empty-title',children:title}),h('div',{className:'ks-empty-hint',children:hint})]}),
+        h('div',{className:'ks-guide',children:[h('span',{className:'ks-note',children:title}),refreshBtn]}),
+        h('div',{className:'ks-empty',children:h('div',{className:'ks-empty-hint',children:hint})}),
       ]});
     }
     const engId=String((data.state&&data.state.engagement_id)||'').trim()||'未命名任务';
     const mismatch=!!(data.state&&data.state.session_id&&String(data.state.session_id)!==String(sessionId||''));
-    const taskLabel='本会话任务：'+engId+(mismatch?'（目录名与内容不符）':'');
-    const rows=findingRows(data);
-    const assets=assetRows(data,rows);
+    const mismatchLabel='本会话任务：'+engId+'（目录名与内容不符）';
+    // R-16: derive lazily per tab. pathNodes is indexed O(P+C) and cheap; the
+    // expensive O(A x (C+R)) asset matching only runs for the one asset opened,
+    // and finding rows are only derived on the findings/assets tabs.
     const nodes=pathNodes(data);
+    const rows=(tab==='findings'||tab==='assets')?findingRows(data):[];
+    const assets=tab==='assets'?assetList(data):[];
     const assetTypes=Array.from(new Set(assets.map(a=>a.type||'其他')));
     // Group same-host port variants under their bare host (e.g. 192.0.2.10
     // as parent, 192.0.2.10:443 as child). Works on the type-filtered list:
@@ -813,16 +868,43 @@ function apply(ctx){
         return {...a,_children:kids,searchText:[a.value,a.type,...kids.map(k=>k.value+' '+k.type)].join(' ')};
       });
     };
-    const assetList=groupAssets(assetType?assets.filter(a=>a.type===assetType):assets);
-    const pathList=pathFilter?nodes.filter(n=>String(n.status||'').toLowerCase()===pathFilter):nodes;
-    const list=tab==='assets'?assetList:tab==='findings'?rows:tab==='report'?[]:pathList;
+    const assetRowsShown=groupAssets(assetType?assets.filter(a=>a.type===assetType):assets);
+    const filterPathList=(ns)=>pathFilter?(pathFilter==='parked'?ns.filter(n=>isParkedStatus(n.status)):ns.filter(n=>String(n.status||'').toLowerCase()===pathFilter)):ns;
+    const pathList=filterPathList(nodes);
+    const findingsCount=(data.findings||[]).length;
+    const parkedNodes=nodes.filter(n=>n.parked);
+    const pendingItems=Array.isArray(data.pending)?data.pending.filter(Boolean):[];
+    const needsRows=[
+      ...parkedNodes.map(n=>({id:'pk:'+n.id,kind:'parked',title:n.title||n.id,gate:n.reactivate||n.why||'—',pathId:n.id})),
+      ...pendingItems.map((q,i)=>({id:'pd:'+i,kind:'pending',title:String(q.item||q.id||'—'),gate:String(q.waiting_on||q.waiting||'—')})),
+    ];
+    const needsAll=needsRows.length;
+    const nq=needsQuery.trim().toLowerCase();
+    const needsByQuery=needsRows.filter(r=>!nq||((r.title+' '+r.gate).toLowerCase().includes(nq)));
+    const needsFiltered=needsFilter?needsByQuery.filter(r=>r.kind===needsFilter):needsByQuery;
+    const needsTotal=needsFiltered.length;
+    const needsChips=[
+      {value:'',label:'全部',n:needsByQuery.length},
+      {value:'parked',label:'挂起',n:needsByQuery.filter(r=>r.kind==='parked').length},
+      {value:'pending',label:'待确认',n:needsByQuery.filter(r=>r.kind==='pending').length},
+    ];
+    const needsMaxPage=Math.max(0,Math.ceil(needsTotal/pageSize)-1);
+    const safeNeedsPage=Math.min(needsPage,needsMaxPage);
+    const needsShown=needsFiltered.slice(safeNeedsPage*pageSize,safeNeedsPage*pageSize+pageSize);
+    const list=tab==='assets'?assetRowsShown:tab==='findings'?rows:tab==='report'?[]:pathList;
     // Level pre-screening applies only to findings (the only rows carrying a
     // verification field and the only tab with the level control). Asset rows
     // have no verification field and must still render + paginate; a stale
     // level left over from the findings tab must not filter them out.
     const effectiveLevel=tab==='findings'?level:'';
     const query=tab==='assets'?assetQuery:tab==='findings'?findingQuery:'';
-    const paged=viewMeta.paginate.includes(tab)?prefilter(list,effectiveLevel,selected,page,query,pageSize):{rows:list,total:list.length,page:0};
+    let paged;
+    if(viewMeta.paginate.includes(tab)){
+      const firstPass=prefilter(list,effectiveLevel,selected,0,query,pageSize);
+      const maxPage=Math.max(0,Math.ceil(firstPass.total/pageSize)-1);
+      const safePage=Math.min(page,maxPage);
+      paged=safePage===0?firstPass:prefilter(list,effectiveLevel,selected,safePage,query,pageSize);
+    } else paged={rows:list,total:list.length,page:0};
     const multi=viewMeta.multiSelect.includes(tab);
     // Count chips: same dimension the existing filters use (asset type / human
     // pre-screen level). Counts follow the active search query and are UI-only.
@@ -843,6 +925,123 @@ function apply(ctx){
     };
     const goPage=p=>{setPage(p);setPicked({});setBatchLevel('');setLevelOpen({})};
     const clearPicked=()=>{setPicked({});setBatchLevel('');setLevelOpen({})};
+    const snapshot=()=>({open,page,picked,levelOpen,batchLevel,expandedAssets,resultView,needsPage});
+    const totalOf=(t)=>{
+      if(t==='findings') return prefilter(findingRows(data),level,selected,0,findingQuery,pageSize).total;
+      if(t==='assets'){const a=assetList(data);return prefilter(groupAssets(assetType?a.filter(x=>x.type===assetType):a),'',{},0,assetQuery,pageSize).total;}
+      if(t==='path') return prefilter(filterPathList(pathNodes(data)),'',{},0,'',pageSize).total;
+      return 0;
+    };
+    const switchTab=(next)=>{
+      if(next===tab) return;
+      setReturnTo(null);setFindingFocus('');setAssetFocus('');setPathFocus('');
+      const saved={...tabMemory,[tab]:snapshot()};
+      const mem=saved[next]||{};
+      const maxP=Math.max(0,Math.ceil(totalOf(next)/pageSize)-1);
+      const pg=Math.min(mem.page||0,maxP);
+      saved[next]={...mem,page:pg};
+      setTabMemory(saved);
+      setTab(next);
+      setOpen(mem.open||{});
+      setPicked(mem.picked||{});
+      setLevelOpen(mem.levelOpen||{});
+      setBatchLevel(mem.batchLevel||'');
+      setExpandedAssets(mem.expandedAssets||{});
+      if(next==='findings'){
+        setResultView(mem.resultView||'list');
+        const maxN=Math.max(0,Math.ceil((parkedNodes.length+pendingItems.length)/pageSize)-1);
+        setNeedsPage(Math.min(mem.needsPage||0,maxN));
+      }
+      setPage(pg);
+    };
+    const goJump=(next,build)=>{
+      const saved={...tabMemory,[tab]:snapshot()};
+      const mem=saved[next]||{};
+      const base={open:mem.open||{},page:mem.page||0,picked:mem.picked||{},levelOpen:mem.levelOpen||{},batchLevel:mem.batchLevel||'',expandedAssets:mem.expandedAssets||{},resultView:mem.resultView||'list',needsPage:mem.needsPage||0};
+      const tgt=build(base)||{};
+      saved[next]={...base,...tgt};
+      setTabMemory(saved);
+      setTab(next);
+      setOpen(saved[next].open);
+      setPage(saved[next].page);
+      setPicked(saved[next].picked);
+      setLevelOpen(saved[next].levelOpen);
+      setBatchLevel(saved[next].batchLevel);
+      setExpandedAssets(saved[next].expandedAssets);
+      if(next==='findings'){setResultView(saved[next].resultView);setNeedsPage(saved[next].needsPage);}
+      setFindingFocus('');setAssetFocus('');setPathFocus('');
+    };
+    const resolveAsset=(target)=>{
+      const raw=String(target||'').trim();
+      if(!raw) return '';
+      const vals=data.assets||[];
+      if(vals.indexOf(raw)>=0) return raw;
+      let best='';
+      for(const v of vals){ if(assetMatches(v,raw)&&v.length>best.length) best=v; }
+      return best;
+    };
+    const scrollToSel=(sel)=>{
+      if(typeof document==='undefined') return;
+      setTimeout(()=>{try{const el=document.querySelector(sel);if(el&&typeof el.scrollIntoView==='function')el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},80);
+    };
+    const jumpToPath=(id)=>{
+      if(!id) return false;
+      const ns=pathNodes(data);
+      const idx=ns.findIndex(n=>n.id===id);
+      if(idx<0) return false;
+      const src=tab==='assets'?'assets':'findings';
+      setReturnTo({tab:src,label:src==='assets'?'资产':'发现'});
+      setPathFilter('');
+      goJump('path',base=>({open:{...(base.open||{}),[id]:true},page:Math.floor(idx/pageSize)}));
+      setPathFocus(id);
+      scrollToSel('.ks-path-focus');
+      return true;
+    };
+    const jumpToFinding=(findingId)=>{
+      if(!findingId) return false;
+      const all=findingRows(data);
+      const sorted=prefilter(all,'',{},0,'',Math.max(1,all.length)).rows;
+      const idx=sorted.findIndex(x=>x.id===findingId);
+      if(idx<0) return false;
+      setReturnTo({tab:'assets',label:'资产'});
+      setLevel('');setFindingQuery('');
+      goJump('findings',base=>{
+        const pg=Math.floor(idx/pageSize);
+        const key=idx%pageSize;
+        return {open:{...(base.open||{}),[key]:true},page:pg,resultView:'list'};
+      });
+      setFindingFocus(findingId);
+      scrollToSel('.ks-finding-focus');
+      return true;
+    };
+    const jumpToAsset=(target)=>{
+      const raw=String(target||'').trim();
+      if(!raw) return false;
+      const match=resolveAsset(raw);
+      if(!match) return false;
+      const grouped=groupAssets(assetList(data));
+      let topIdx=-1, childOf='';
+      for(let i=0;i<grouped.length;i++){
+        const g=grouped[i];
+        if(g.value===match){topIdx=i;break;}
+        const kids=g._children||[];
+        if(kids.some(k=>k.value===match)){topIdx=i;childOf=g.value;break;}
+      }
+      if(topIdx<0) return false;
+      setReturnTo({tab:'findings',label:'发现'});
+      setAssetType('');setAssetQuery('');
+      goJump('assets',base=>{
+        const pg=Math.floor(topIdx/pageSize);
+        const key=topIdx%pageSize;
+        const open={...(base.open||{})};
+        const exp={...(base.expandedAssets||{})};
+        if(childOf){exp[childOf]=true;open['sub:'+match]=true;} else {open[key]=true;}
+        return {open,page:pg,expandedAssets:exp};
+      });
+      setAssetFocus(match);
+      scrollToSel('.ks-asset-focus');
+      return true;
+    };
     const setMark=(id,v)=>{
       const nxt={...selected};
       const row=rows.find(x=>x.id===id);
@@ -866,7 +1065,7 @@ function apply(ctx){
         const curLevel=selected[r.id]||r.severity||viewMeta.placeholder;
         const tone=sevTone(selected[r.id]||r.severity||'');
         const opened=!!(levelOpen&&levelOpen[r.id]);
-        return h('div',{className:'ks-card ks-card-findings',key:r.id||i,children:[
+        return h('div',{className:'ks-card ks-card-findings'+(findingFocus===r.id?' ks-finding-focus':''),key:r.id||i,children:[
           h('div',{className:'ks-card-head',children:[
             h('input',{className:'ks-card-check',type:'checkbox',title:'选择用于批量预筛（仅界面态，不落盘）',checked:!!picked[r.id],onChange:ev=>setPicked({...picked,[r.id]:!!ev.target.checked})}),
             h('span',{className:'ks-card-icon',children:icon('findings',15)}),
@@ -880,7 +1079,7 @@ function apply(ctx){
               opened?h('span',{className:'ks-level-menu',role:'listbox',children:[viewMeta.placeholder,...viewMeta.levels].map(o=>h('button',{key:o,type:'button',role:'option','aria-selected':curLevel===o,className:'ks-level-opt'+(curLevel===o?' ks-level-opt-active':''),onClick:()=>setMark(r.id,o),children:o}))}):null,
             ]}),
           ]}),
-          open[i]?renderFindingDetail({...r,shownLevel:selected[r.id]||r.severity||viewMeta.placeholder},copiedReq,setCopiedReq,reproTab,setReproTab):null,
+          open[i]?renderFindingDetail({...r,shownLevel:selected[r.id]||r.severity||viewMeta.placeholder},copiedReq,setCopiedReq,reproTab,setReproTab,jumpToPath,jumpToAsset,resolveAsset):null,
         ]});
       }
       const renderAssetCard=(a,key,sub,opts)=>{
@@ -898,10 +1097,10 @@ function apply(ctx){
           copyBtn,
         ]});
         const headKids=leaf?[h('span',{className:'ks-card-icon',children:icon('assets',15)}),titleCell,h('span',{className:'ks-type-badge',children:a.type||'其他'})]
-          :[toggle,h('span',{className:'ks-card-icon',children:icon('assets',15)}),titleCell,h('span',{className:'ks-type-badge',children:a.type||'其他'})];
-        return h('div',{className:'ks-card ks-card-assets'+(sub?' ks-card-sub':'')+(leaf?' ks-asset-leaf':''),key:sub?('sub:'+a.value):(a.value||key),children:[
+          :[h('span',{className:'ks-card-icon',children:icon('assets',15)}),titleCell,h('span',{className:'ks-type-badge',children:a.type||'其他'}),toggle];
+        return h('div',{className:'ks-card ks-card-assets'+(sub?' ks-card-sub':'')+(leaf?' ks-asset-leaf':'')+(assetFocus===a.value?' ks-asset-focus':''),key:sub?('sub:'+a.value):(a.value||key),children:[
           h('div',{className:'ks-card-head',children:headKids}),
-          isOpen?renderAssetDetail(a):null,
+          isOpen?renderAssetDetail(assetDetailOf(a.value,data,rows),jumpToPath,jumpToFinding):null,
         ]});
       };
       const kids=r._children||[];
@@ -915,42 +1114,69 @@ function apply(ctx){
       return renderAssetCard(r,i,false);
     };
     return h('div',{className:'ks-view',children:[
-      taskBar(taskLabel),
-      h('div',{className:'ks-tabs',children:VIEWS.map(v=>h('button',{key:v.id,className:'ks-tab'+(v.id===tab?' ks-tab-active':''),onClick:()=>{setTab(v.id);setPage(0);setOpen({});clearPicked();setExpandedAssets({})},children:[icon(v.id,14),v.label]}))}),
-      h('div',{className:'ks-guide',children:[icon(tab,13),h('span',{className:'ks-note',children:GUIDES[tab]||''})]}),
+      returnTo&&returnTo.tab!==tab?h('div',{className:'ks-backrow',children:h('button',{type:'button',className:'ks-back-btn',onClick:()=>switchTab(returnTo.tab),children:'← 返回'+returnTo.label})}):null,
+      h('div',{className:'ks-tabs',children:VIEWS.map(v=>h('button',{key:v.id,className:'ks-tab'+(v.id===tab?' ks-tab-active':''),onClick:()=>switchTab(v.id),children:[icon(v.id,14),v.label]}))}),
+      h('div',{className:'ks-guide',children:[icon(tab,13),h('span',{className:'ks-note',children:GUIDES[tab]||''}),refreshBtn]}),
+      mismatch?h('div',{className:'ks-notice',children:mismatchLabel}):null,
+      data.stateIncomplete?h('div',{className:'ks-notice',children:'state.json 未完整读取，以下内容可能不完整。'}):null,
+      tab==='findings'?h('div',{className:'ks-subtabs',children:[
+        h('button',{type:'button',className:'ks-subtab'+(resultView==='list'?' ks-subtab-active':''),onClick:()=>setResultView('list'),children:'发现 '+findingsCount}),
+        h('button',{type:'button',className:'ks-subtab'+(resultView==='needs'?' ks-subtab-active':''),onClick:()=>setResultView('needs'),children:'待处理 '+needsAll}),
+      ]}):null,
+      tab==='findings'&&resultView==='needs'?h('div',{className:'ks-filter-row',children:[
+        chipRow(needsChips,needsFilter,v=>{setNeedsFilter(v);setNeedsPage(0)},'按类型筛选待处理项'),
+        h('input',{className:'ks-search',type:'search',placeholder:'搜索待处理（标题 / 说明）',value:needsQuery,onChange:ev=>{setNeedsQuery(ev.target.value);setNeedsPage(0)}}),
+      ]}):null,
+      tab==='findings'&&resultView==='needs'?(
+        needsTotal===0
+          ? h('div',{className:'ks-empty',children:needsRows.length>0?'当前筛选条件下无待处理项':'当前没有待处理项'})
+          : h('div',{className:'ks-list',children:needsShown.map(r=>h('div',{className:'ks-card ks-card-needs',key:r.id,children:[
+              r.kind==='parked'
+                ? h('button',{type:'button',className:'ks-needs-row',title:r.title+' — 重开条件：'+r.gate,onClick:()=>jumpToPath(r.pathId),children:[h('span',{className:'ks-needs-badge',children:'挂起'}),h('span',{className:'ks-needs-title',children:r.title}),h('span',{className:'ks-needs-gate',children:'重开条件：'+r.gate})]})
+                : h('div',{className:'ks-needs-row',title:r.title+' — 等待：'+r.gate,children:[h('span',{className:'ks-needs-badge','data-kind':'pending',children:'待确认'}),h('span',{className:'ks-needs-title',children:r.title}),h('span',{className:'ks-needs-gate',children:'等待：'+r.gate})]}),
+            ]}))})
+      ):null,
+      tab==='findings'&&resultView==='needs'&&needsTotal>0?h('div',{className:'ks-pager',children:[
+        h('span',{className:'ks-pager-total',children:'共 '+needsTotal+' 条'}),
+        h('label',{className:'ks-pager-size',children:['每页 ',h('select',{className:'ks-page-size',value:String(pageSize),onChange:ev=>{setPageSize(Number(ev.target.value));setPage(0);setNeedsPage(0);clearPicked();setPathFocus('')},children:(viewMeta.pageSizes||[10,20,50,100]).map(n=>h('option',{key:n,value:String(n),children:String(n)}))}),' 条']}),
+        h('button',{disabled:safeNeedsPage===0,onClick:()=>{setFindingFocus('');setNeedsPage(safeNeedsPage-1)},children:'上一页'}),
+        h('span',{children:(safeNeedsPage+1)+' / '+Math.max(1,Math.ceil(needsTotal/pageSize))}),
+        h('button',{disabled:(safeNeedsPage+1)*pageSize>=needsTotal,onClick:()=>{setFindingFocus('');setNeedsPage(safeNeedsPage+1)},children:'下一页'}),
+      ]}):null,
+      tab==='findings'&&data.headersTruncated?h('div',{className:'ks-notice',children:'仅显示前 '+data.headersTruncated.read+' 个发现（共 '+data.headersTruncated.total+' 个）；其余未读取文件头。'+(data.assetsTruncated?' 资产列表可能不完整。':'')}):null,
       tab==='path'?h('div',{className:'ks-filter-row',children:[
-        h('select',{value:pathFilter,onChange:ev=>{setPathFilter(ev.target.value);clearPicked()},children:PATH_FILTERS.map(o=>h('option',{key:o.value,value:o.value,children:o.label}))}),
+        h('select',{value:pathFilter,onChange:ev=>{setPathFilter(ev.target.value);setPage(0);setPathFocus('');clearPicked()},children:PATH_FILTERS.map(o=>h('option',{key:o.value,value:o.value,children:o.label}))}),
         pathLegend(),
       ]}):null,
       tab==='assets'?h('div',{className:'ks-filter-row',children:[
         chipRow(assetChips,assetType,v=>{setAssetType(v);setPage(0);clearPicked()},'按资产类型筛选'),
         h('input',{className:'ks-search',type:'search',placeholder:'搜索资产',value:assetQuery,onChange:ev=>{setAssetQuery(ev.target.value);setPage(0);clearPicked()}}),
       ]}):null,
-      tab==='findings'?h('div',{className:'ks-filter-row',children:[
+      tab==='findings'&&resultView==='list'?h('div',{className:'ks-filter-row',children:[
         chipRow(levelChips,level,v=>{setLevel(v);setPage(0);clearPicked()},'按等级筛选（初始自动评级，可人工改档；仅界面态，不落盘）'),
         h('input',{className:'ks-search',type:'search',placeholder:'搜索发现（标题 / 资产 / 编号）',value:findingQuery,onChange:ev=>{setFindingQuery(ev.target.value);setPage(0);clearPicked()}}),
       ]}):null,
-      tab==='findings'&&pickedCount>0?h('div',{className:'ks-batch',children:[
+      tab==='findings'&&resultView==='list'&&pickedCount>0?h('div',{className:'ks-batch',children:[
         h('span',{className:'ks-batch-count',children:'已选 '+pickedCount+' 条'}),
         h('span',{className:'ks-batch-label',children:'批量设为'}),
         h('select',{className:'ks-batch-select',value:batchLevel,onChange:ev=>setBatchLevel(ev.target.value),children:[h('option',{value:'',children:'请选择'}),h('option',{value:viewMeta.placeholder,children:viewMeta.placeholder}),...viewMeta.levels.map(l=>h('option',{key:l,value:l,children:l}))]}),
         h('button',{className:'ks-batch-btn',disabled:!batchLevel,onClick:applyBatch,children:'应用'}),
         h('button',{className:'ks-batch-btn',onClick:clearPicked,children:'清空选择'}),
       ]}):null,
-      tab==='findings'&&paged.rows.length>0?h('div',{className:'ks-col-head ks-col-head-findings',children:[
+      tab==='findings'&&resultView==='list'&&paged.rows.length>0?h('div',{className:'ks-col-head ks-col-head-findings',children:[
         h('input',{type:'checkbox',checked:allPagePicked,onChange:ev=>toggleAllPage(!!ev.target.checked),title:'全选本页'}),
         h('span',{}),h('span',{children:'发现'}),h('span',{children:'证据强度'}),h('span',{children:'等级'}),
       ]}):null,
-      tab==='assets'&&paged.rows.length>0?h('div',{className:'ks-col-head ks-col-head-assets',children:[h('span',{}),h('span',{}),h('span',{children:'资产'}),h('span',{children:'类型'})]}):null,
+      tab==='assets'&&paged.rows.length>0?h('div',{className:'ks-col-head ks-col-head-assets',children:[h('span',{}),h('span',{children:'资产'}),h('span',{children:'类型'}),h('span',{})]}):null,
       // Two distinct empty states: rows filtered out by the level pre-screen
       // vs. genuinely no findings derived. The old code showed the same text
       // for both, which hid the level-filter case (CC review 2026-12-17 §3).
-      tab==='findings'&&paged.rows.length===0?h('div',{className:'ks-empty',children:[h('div',{className:'ks-empty-title',children:rows.length>0?'当前筛选条件下无结果':'本次没有达到发现门槛的结论'}),h('div',{className:'ks-empty-hint',children:rows.length>0?'请调整筛选或搜索关键词。':'疑点留在 notes/ 与推理路径中'})]}):null,
-      tab==='assets'&&paged.rows.length===0?h('div',{className:'ks-empty',children:[h('div',{className:'ks-empty-title',children:assets.length>0?'没有匹配的资产':'本会话尚未记录资产'}),h('div',{className:'ks-empty-hint',children:assets.length>0?'请调整搜索或类型筛选。':'资产来自 state.json 的 targets / scope.hosts 与 finding 头部的 asset。'})]}):null,
+      tab==='findings'&&resultView==='list'&&paged.rows.length===0?h('div',{className:'ks-empty',children:[h('div',{className:'ks-empty-title',children:rows.length>0?'当前筛选条件下无结果':'本次没有达到发现门槛的结论'}),h('div',{className:'ks-empty-hint',children:rows.length>0?'请调整筛选或搜索关键词':'疑点留在 notes/ 与推理路径中'})]}):null,
+      tab==='assets'&&paged.rows.length===0?h('div',{className:'ks-empty',children:[h('div',{className:'ks-empty-title',children:assets.length>0?'没有匹配的资产':'本会话尚未记录资产'}),h('div',{className:'ks-empty-hint',children:assets.length>0?'请调整搜索或类型筛选':'资产来自 state.json 的 targets / scope.hosts 与 finding 头部的 asset'})]}):null,
       tab==='path'?(
         paged.rows.length===0
-          ? h('div',{className:'ks-empty',children:[h('div',{className:'ks-empty-title',children:nodes.length>0?'当前筛选条件下无路径':'本次会话尚未形成推理路径'}),h('div',{className:'ks-empty-hint',children:nodes.length>0?'请调整状态筛选。':'推理路径由 Kaleidosec 在决策时写入 state.paths；例如一条假设的提出、验证或放弃。'})]})
-          : h('div',{className:'ks-timeline',children:paged.rows.map((r,i)=>h('div',{className:'ks-timeline-item',key:r.id||i,children:[
+          ? h('div',{className:'ks-empty',children:[h('div',{className:'ks-empty-title',children:nodes.length>0?'当前筛选条件下无路径':'本次会话尚未形成推理路径'}),h('div',{className:'ks-empty-hint',children:nodes.length>0?'请调整状态筛选':'推理路径由 Kaleidosec 在决策时写入 state.paths；例如一条假设的提出、验证或放弃'})]})
+          : h('div',{className:'ks-timeline',children:paged.rows.map((r,i)=>h('div',{className:'ks-timeline-item'+(pathFocus===r.id?' ks-path-focus':''),key:r.id||i,children:[
               h('div',{className:'ks-timeline-rail',children:h('span',{className:'ks-timeline-node','data-tone':statusTone(r.status),children:String(i+1)})}),
               h('div',{className:'ks-timeline-body',children:[
                 h('button',{className:'ks-timeline-title',onClick:()=>setOpen({...open,[r.id||i]:!open[r.id||i]}),children:[
@@ -962,13 +1188,13 @@ function apply(ctx){
               ]}),
             ]}))})
       ):null,
-      tab==='findings'||tab==='assets'?h('div',{className:'ks-list',children:paged.rows.map(renderCard)}):null,
-      viewMeta.paginate.includes(tab)&&paged.total>0?h('div',{className:'ks-pager',children:[
+      (tab==='assets'||(tab==='findings'&&resultView==='list'))?h('div',{className:'ks-list',children:paged.rows.map(renderCard)}):null,
+      viewMeta.paginate.includes(tab)&&paged.total>0&&!(tab==='findings'&&resultView==='needs')?h('div',{className:'ks-pager',children:[
         h('span',{className:'ks-pager-total',children:'共 '+paged.total+' 条'}),
-        h('label',{className:'ks-pager-size',children:['每页 ',h('select',{className:'ks-page-size',value:String(pageSize),onChange:ev=>{setPageSize(Number(ev.target.value));setPage(0);clearPicked()},children:(viewMeta.pageSizes||[10,20,50,100]).map(n=>h('option',{key:n,value:String(n),children:String(n)}))}),' 条']}),
-        h('button',{disabled:paged.page===0,onClick:()=>goPage(paged.page-1),children:'上一页'}),
+        h('label',{className:'ks-pager-size',children:['每页 ',h('select',{className:'ks-page-size',value:String(pageSize),onChange:ev=>{setPageSize(Number(ev.target.value));setPage(0);clearPicked();setPathFocus('')},children:(viewMeta.pageSizes||[10,20,50,100]).map(n=>h('option',{key:n,value:String(n),children:String(n)}))}),' 条']}),
+        h('button',{disabled:paged.page===0,onClick:()=>{setPathFocus('');goPage(paged.page-1)},children:'上一页'}),
         h('span',{children:(paged.page+1)+' / '+Math.max(1,Math.ceil(paged.total/pageSize))}),
-        h('button',{disabled:(paged.page+1)*pageSize>=paged.total,onClick:()=>goPage(paged.page+1),children:'下一页'}),
+        h('button',{disabled:(paged.page+1)*pageSize>=paged.total,onClick:()=>{setPathFocus('');goPage(paged.page+1)},children:'下一页'}),
       ]}):null,
       tab==='report'?h('div',{className:'ks-empty',children:'报告生成将在后续版本提供'}):null,
     ]});

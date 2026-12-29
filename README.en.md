@@ -87,11 +87,11 @@ During normal progress it stays quiet: no step-by-step status spam and no unnece
 
 ### 4. Sessions are tasks
 
-dsh gives every session a session ID (`DSH_SESSION_ID`); this session's state, findings, notes and report are written under its own `.kaleidosec/tasks/<session_id>/` directory. **A new session is a new task** (it may read historical tasks for context but never edits an old task), and **the same session continues its own task**; old tasks stay read-only. The top of the view shows 「本会话任务」 and a refresh button, and follows file changes automatically.
+dsh gives every session a session ID (`DSH_SESSION_ID`); this session's state, findings, notes and report are written under its own `.kaleidosec/tasks/<session_id>/` directory. **A new session is a new task** (it may read historical tasks for context but never edits an old task), and **the same session continues its own task**; old tasks stay read-only. A refresh button sits at the top right of the view, and the view follows file changes automatically.
 
 ### 5. Read-only session views
 
-Selecting the preset adds four read-only tabs: Reasoning path / Assets / Findings / Report. They only read this session's task directory, write nothing, and refresh automatically when files change.
+Selecting the preset adds four read-only tabs: Findings / Reasoning path / Assets / Report. They only read this session's task directory, write nothing, and refresh automatically when files change.
 
 - **Reasoning path**: decisions in record order with states (active / deep dive / parked / closed); expand to see rationale, reactivation condition, homogeneity note, confirmed facts and request count.
 - **Assets**: grouped by host, with same-host port variants folded into parent/child rows; filter by type or search; expand for related findings / facts / paths; copy the asset name beside it.
@@ -114,7 +114,7 @@ Expanding a finding shows Chinese basic info at the top (title, related asset, v
 ## Install and verify
 
 ```bash
-dsh plugin --profile web add https://github.com/MWDLH/kaleidosec-dsh/releases/download/v0.2.2/kaleidosec-dsh-0.2.2.tgz
+dsh plugin --profile web add https://github.com/MWDLH/kaleidosec-dsh/releases/download/v0.2.3/kaleidosec-dsh-0.2.3.tgz
 ```
 
 Restart dsh, open a new session, and choose 「渗透决策模式」 from the preset dropdown above the input box:
@@ -180,7 +180,6 @@ The protocol ships router cards for **14 domains (8 attack surfaces + 6 cross-cu
 
 - Targets `@deepseek-ai/dsh` 0.2.2-rc.5 only; the 0.1.x preset registration mechanism differs and is unsupported.
 - Report generation, human final grading and export are not shipped yet (the report tab is a placeholder); remediation fallback in finding detail is described under "Finding detail and reproduction evidence".
-- With multiple assets in parallel, the reasoning path is currently a flat list in write order; per-asset grouping, explicit asset filtering and quick jump are deferred to a later version.
 - Trigger-based contact is a prompt convention, not a hard block; only the command gate and view normalisation are deterministic.
 - The views read only this session's task directory and do not verify authorization scope; confirm against the authorization document before acting.
 - Credentials go only to the local finding file, never into `report.md`, summaries or chat output.

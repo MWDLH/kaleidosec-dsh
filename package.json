@@ -1,7 +1,10 @@
 {
   "name": "kaleidosec-dsh",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "dsh adapter for Kaleidosec: one agent preset that makes the pentest judgment protocol deterministic in context.",
+  "engines": {
+    "dsh": "^0.2.2-rc.5"
+  },
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",

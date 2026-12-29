@@ -18,6 +18,12 @@ function pathTitleOf(state, id) {
   const p = pathOf(state, id)
   return (p && (p.title || p.name)) || id || ''
 }
+// R-18: one parked predicate shared by pathNodes, overviewOf and the path tab
+// filter, so the overview count, the "待处理" sub-tab count and the parked
+// filter always agree (parked / paused / 挂起).
+export function isParkedStatus(value) {
+  return /^(parked|paused|挂起)$/.test(String(value == null ? '' : value).trim().toLowerCase())
+}
 function factListOf(state, factsStr) {
   const ids = String(factsStr || '').split(/[,\s]+/).map(s => s.trim()).filter(Boolean)
   return ids.map(id => {
@@ -254,10 +260,15 @@ export function formatRecorded(v) {
   if (!m) return s
   return m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5] + ':' + (m[6] || '00')
 }
-function reviewPriority(state, item) {
+function reviewPriority(state, item, confirmedCount) {
   // Deterministic ordering aid only: never a severity value.
   const v = VERIFICATION.indexOf(item.verification)
-  const facts = (state?.confirmed || []).filter(c => c.id && (item.facts || '').includes(c.id)).length
+  let facts = 0
+  if (confirmedCount) {
+    for (const id of String(item.facts || '').split(/[,\s]+/).map(s => s.trim()).filter(Boolean)) facts += confirmedCount.get(id) || 0
+  } else {
+    facts = (state?.confirmed || []).filter(c => c.id && (item.facts || '').includes(c.id)).length
+  }
   return (v < 0 ? 0 : v) * 100 + facts * 10 + (item.asset ? 1 : 0)
 }
 
@@ -304,16 +315,26 @@ export function viewsFor(sessionId, readFile) {
 
 export function pathNodes(data) {
   const confirmed = data.confirmed || []
+  // Index facts by path once: O(P + C) instead of O(P x C). Order of facts
+  // inside one path is unchanged (original confirmed[] order).
+  const byPath = new Map()
+  for (const c of confirmed) {
+    const key = c && c.path
+    if (!key) continue
+    const arr = byPath.get(key)
+    if (arr) arr.push(c)
+    else byPath.set(key, [c])
+  }
   return (data.paths || []).map(p => {
     const status = String(p?.status || '')
-    const parked = /^parked$/i.test(status) || status === '挂起'
+    const parked = isParkedStatus(status)
     const whyRaw = String(p?.why ?? p?.reason ?? '')
     const explicitRe = p?.reactivate ?? p?.reactivation ?? p?.reopen ?? p?.condition
     const rm = /重激活条件\s*[:：]\s*/.exec(whyRaw)
     const why = rm ? whyRaw.slice(0, rm.index).replace(/[；;，,\s]+$/, '') : whyRaw.trim()
     const reFromReason = rm ? whyRaw.slice(rm.index + rm[0].length).split(/[\r\n；;]/)[0].trim() : ''
     const reactivate = parked ? String((explicitRe != null && explicitRe !== '') ? explicitRe : reFromReason) : ''
-    const facts = confirmed.filter(c => c.path === p.id).map(c => ({ id: c.id, fact: c.fact || '' }))
+    const facts = (byPath.get(p.id) || []).map(c => ({ id: c.id, fact: c.fact || '' }))
     return {
       id: p.id, title: p.title || p.name || p.id, status, why, reqs: p.reqs || [],
       evidence: facts.map(f => f.id),
@@ -325,22 +346,50 @@ export function pathNodes(data) {
   })
 }
 
-export function assetRows(data, rows) {
+// R-16: light asset list for the assets tab (value + type only). Matching every
+// asset against every confirmed fact / finding row is O(A x (C + R)); the panel
+// now computes that only for the one asset the user opens (assetDetailOf).
+export function assetList(data) {
+  return (data.assets || []).map(a => ({ value: a, type: assetType(a), searchText: a + ' ' + assetType(a) }))
+}
+// One asset's linked findings / facts / paths. Same shape assetRows() used to
+// return for a row, computed for a single asset on demand.
+export function assetDetailOf(value, data, rows) {
+  const a = String(value == null ? '' : value)
   const fr = rows || []
-  return (data.assets || []).map(a => {
-    const cf = (data.confirmed || []).filter(c => assetMatches(a, c.fact || ''))
-    const matched = fr.filter(r => assetMatches(a, r.asset || ''))
-    const findingRows = matched.map(r => ({ id: r.id, title: r.title, path: r.path || '', pathTitle: r.pathTitle || r.path || '' }))
-    const findingIds = Array.from(new Set([...cf.map(c => c.id), ...findingRows.map(f => f.id)]))
-    const pathIds = Array.from(new Set([...cf.map(c => c.path).filter(Boolean), ...matched.map(r => r.path).filter(Boolean)]))
-    return {
-      value: a, type: assetType(a),
-      findings: findingIds, findingRows,
-      paths: pathIds,
-      pathTitles: pathIds.map(id => ({ id, title: pathTitleOf(data.state, id) })),
-      facts: cf.map(c => ({ id: c.id, text: c.fact || '', path: c.path || '', pathTitle: pathTitleOf(data.state, c.path) })),
-    }
-  })
+  const cf = (data.confirmed || []).filter(c => assetMatches(a, c.fact || ''))
+  const matched = fr.filter(r => assetMatches(a, r.asset || ''))
+  const findingRows = matched.map(r => ({ id: r.id, title: r.title, path: r.path || '', pathTitle: r.pathTitle || r.path || '' }))
+  const findingIds = Array.from(new Set([...cf.map(c => c.id), ...findingRows.map(f => f.id)]))
+  const pathIds = Array.from(new Set([...cf.map(c => c.path).filter(Boolean), ...matched.map(r => r.path).filter(Boolean)]))
+  return {
+    value: a, type: assetType(a),
+    findings: findingIds, findingRows,
+    paths: pathIds,
+    pathTitles: pathIds.map(id => ({ id, title: pathTitleOf(data.state, id) })),
+    facts: cf.map(c => ({ id: c.id, text: c.fact || '', path: c.path || '', pathTitle: pathTitleOf(data.state, c.path) })),
+  }
+}
+// Kept for callers/tests: full detail for every asset. The panel no longer
+// calls this (use assetList + assetDetailOf); at 10k assets it is O(A x (C + R)).
+export function assetRows(data, rows) {
+  return (data.assets || []).map(a => assetDetailOf(a, data, rows))
+}
+// R-16: facts-only overview for the results-first landing: plain counts from
+// existing state, no completion rate and no percentage.
+export function overviewOf(data) {
+  const st = data.state || {}
+  const paths = Array.isArray(st.paths) ? st.paths : []
+  const stOf = p => String((p && p.status) || '').toLowerCase()
+  const active = paths.filter(p => /^(active|running|in_progress|in-progress|deep_dive|deep)$/.test(stOf(p))).length
+  const parked = paths.filter(p => isParkedStatus(p && p.status)).length
+  return {
+    assets: (data.assets || []).length,
+    findings: (data.findings || []).length,
+    active,
+    parked,
+    pending: Array.isArray(st.pending) ? st.pending.length : 0,
+  }
 }
 
 export function findingRows(data) {
@@ -360,6 +409,47 @@ export function findingRows(data) {
     if (sf.severity) severityOf.set(id, sf.severity)
     if (sf.recorded) recordedOf.set(id, sf.recorded)
   }
+  // R-16 scale: precompute lookups once instead of scanning state per row.
+  // confirmed/paths/targets are O(10k) in large tasks; the per-row helpers
+  // below stay O(1)/O(facts of that row).
+  const confirmedById = new Map()
+  const confirmedCount = new Map()
+  for (const c of data.state?.confirmed || []) {
+    if (!c || !c.id) continue
+    if (!confirmedById.has(c.id)) confirmedById.set(c.id, c)
+    confirmedCount.set(c.id, (confirmedCount.get(c.id) || 0) + 1)
+  }
+  const pathById = new Map()
+  for (const p of data.state?.paths || []) {
+    if (p && p.id && !pathById.has(p.id)) pathById.set(p.id, p)
+  }
+  const pathTitleFor = id => { const p = pathById.get(id); return (p && (p.title || p.name)) || id || '' }
+  const factListFor = factsStr => String(factsStr || '').split(/[,\s]+/).map(s => s.trim()).filter(Boolean)
+    .map(id => { const c = confirmedById.get(id); return { id, fact: c?.fact || '', path: c?.path || '', pathTitle: pathTitleFor(c?.path) } })
+  const byHost = new Map()
+  const byNoPort = new Map()
+  for (const raw of [...(data.state?.targets || []), ...(data.state?.scope?.hosts || [])]) {
+    const t = String(raw == null ? '' : raw).trim()
+    if (!t) continue
+    const th = bareHostOf(t)
+    const prev = byHost.get(th)
+    if (prev === undefined || t.length > prev.length) byHost.set(th, t)
+    if (!/:\d+$/.test(th)) {
+      const np = th.replace(/:\d+$/, '')
+      const pv = byNoPort.get(np)
+      if (pv === undefined || t.length > pv.length) byNoPort.set(np, t)
+    }
+  }
+  const originalOf = assetUrl => {
+    const s = String(assetUrl == null ? '' : assetUrl).trim()
+    if (!s) return ''
+    const host = bareHostOf(s), hostNoPort = host.replace(/:\d+$/, '')
+    let best = ''
+    for (const t of [byHost.get(host), byNoPort.get(hostNoPort)]) {
+      if (t && t.length > best.length) best = t
+    }
+    return best || hostNoPort || host
+  }
   const rows = (data.findings || []).slice(0, viewMeta.maxFindingHeaders).map(f => {
     let head = cache.get(f)
     if (head === undefined) {
@@ -378,7 +468,7 @@ export function findingRows(data) {
     const rawTitle = (/^#\s+(.+)$/m.exec(head) || [])[1] || titleOf.get(key) || repTitle || fid || f
     const severityRaw = (/severity:\s*(\S+)/.exec(head) || [])[1] || severityOf.get(key) || ratingFromText(head) || repRaw || ''
     const assetUrl = (/asset:\s*(\S+)/.exec(head) || [])[1] || ''
-    const assetOriginal = originalAssetOf(assetUrl, data.state)
+    const assetOriginal = originalOf(assetUrl)
     return {
       id: f,
       verification: (/verification:\s*(\S+)/.exec(head) || [])[1] || '',
@@ -386,9 +476,9 @@ export function findingRows(data) {
       assetOriginal,
       vulnPath: vulnPathOf(assetUrl, assetOriginal),
       path: pathId,
-      pathTitle: pathTitleOf(data.state, pathId),
+      pathTitle: pathTitleFor(pathId),
       facts: factsRaw,
-      factItems: factListOf(data.state, factsRaw),
+      factItems: factListFor(factsRaw),
       recorded: (/recorded:\s*(\S+)/.exec(head) || [])[1] || recordedOf.get(key) || '',
       title: rawTitle.replace(/^F-\d+\s+/, '') || rawTitle,
       severity: normalizeRating(severityRaw),
@@ -403,7 +493,7 @@ export function findingRows(data) {
       truncated,
     }
   })
-  return rows.map(r => ({ ...r, priority: reviewPriority(data.state, r) }))
+  return rows.map(r => ({ ...r, priority: reviewPriority(data.state, r, confirmedCount) }))
 }
 
 // UI-session-only prefilter state: never persisted. `selected` is the optional
@@ -555,7 +645,7 @@ export const viewMeta = {
   levels: LEVELS,
   placeholder: '待确认',
   verification: VERIFICATION,
-  paginate: ['assets', 'findings'],
+  paginate: ['path', 'assets', 'findings'],
   multiSelect: ['findings'],
   expandable: ['path', 'assets', 'findings'],
 }
